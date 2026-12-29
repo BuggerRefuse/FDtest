@@ -1,0 +1,29 @@
+server:
+  port: 8080
+  shutdown: graceful
+  tomcat:
+    threads:
+      max: 48
+      min-spare: 4
+    max-connections: 256
+    accept-count: 64
+
+spring:
+  application:
+    name: link-preview
+  main:
+    banner-mode: "off"
+  lifecycle:
+    timeout-per-shutdown-phase: 15s
+
+app:
+  redis:
+    host: ${REDIS_HOST:redis}
+    port: ${REDIS_PORT:6379}
+    flag-key: "range:flag"
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: WARN
+    org.apache.catalina: WARN

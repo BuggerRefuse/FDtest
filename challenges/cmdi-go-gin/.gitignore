@@ -1,0 +1,6 @@
+*.log
+.env
+src/netops
+src/netops.exe
+**/__pycache__/
+cookies*.txt

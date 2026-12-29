@@ -1,0 +1,186 @@
+{% extends "reports/base.html" %}
+
+{% block title %}工作台 · ReportDesk{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>报表工作台</h1>
+    <p>上传业务数据与报表处理器，在这里集中预览数据、生成报表并查看输出。</p>
+  </div>
+</section>
+
+{% if request.GET.uploaded %}
+<div class="notice" role="status">文件已上传，可在下方列表中查看。</div>
+{% endif %}
+
+<section class="upload-grid" aria-label="上传文件">
+  <div class="card upload-card">
+    <h2>上传数据文件</h2>
+    <p class="card-desc">上传 CSV 数据文件，上传后可直接在工作台预览内容。</p>
+    <form method="post" action="{% url 'upload' %}" enctype="multipart/form-data" class="upload-form">
+      {% csrf_token %}
+      <input class="file-input" type="file" name="file" accept=".csv" required aria-label="选择 CSV 数据文件">
+      <button type="submit" class="btn btn-primary">上传数据文件</button>
+    </form>
+  </div>
+  <div class="card upload-card">
+    <h2>上传报表处理器</h2>
+    <p class="card-desc">上传 Python 编写的处理器脚本，生成报表时由工作台执行并返回输出。</p>
+    <form method="post" action="{% url 'upload' %}" enctype="multipart/form-data" class="upload-form">
+      {% csrf_token %}
+      <input class="file-input" type="file" name="file" accept=".py" required aria-label="选择报表处理器脚本">
+      <button type="submit" class="btn btn-primary">上传处理器</button>
+    </form>
+  </div>
+</section>
+
+<section id="files" class="section">
+  <div class="section-head">
+    <h2>数据文件</h2>
+    <span class="count">{{ data_files|length }} 个</span>
+  </div>
+  {% if data_files %}
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>文件名</th><th>大小</th><th>上传时间</th></tr>
+        </thead>
+        <tbody>
+          {% for f in data_files %}
+          <tr>
+            <td class="name-cell">{{ f.original_name }}</td>
+            <td>{{ f.size_display }}</td>
+            <td>{{ f.uploaded_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% for item in preview_cards %}
+  <div class="card preview-card" data-file-id="{{ item.file.id }}">
+    <div class="preview-head">
+      <h3>数据预览 · {{ item.file.original_name }}</h3>
+      <span class="muted">最多显示 5 行数据、8 列</span>
+    </div>
+    {% if item.preview.error %}
+    <p class="empty">{{ item.preview.error }}</p>
+    {% elif not item.preview.header %}
+    <p class="empty">文件中没有可预览的数据。</p>
+    {% else %}
+    <div class="table-scroll">
+      <table class="data-table preview-table">
+        <thead>
+          <tr>{% for cell in item.preview.header %}<th>{{ cell }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for row in item.preview.rows %}
+          <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if not item.preview.rows %}<p class="muted preview-note">仅包含表头行。</p>{% endif %}
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="card empty-card"><p class="empty">还没有数据文件，请先上传 CSV 文件。</p></div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>报表处理器</h2>
+    <span class="count">{{ processor_files|length }} 个</span>
+  </div>
+  {% if processor_files %}
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>文件名</th><th>大小</th><th>上传时间</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          {% for f in processor_files %}
+          <tr>
+            <td class="name-cell">{{ f.original_name }}</td>
+            <td>{{ f.size_display }}</td>
+            <td>{{ f.uploaded_at|date:"Y-m-d H:i" }}</td>
+            <td class="action-cell">
+              <form method="post" action="{% url 'run-file' f.id %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-small">生成报表</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card empty-card"><p class="empty">还没有报表处理器，请先上传 Python 处理器。</p></div>
+  {% endif %}
+</section>
+
+{% if other_files %}
+<section class="section">
+  <div class="section-head">
+    <h2>其他文件</h2>
+    <span class="count">{{ other_files|length }} 个</span>
+  </div>
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>文件名</th><th>大小</th><th>上传时间</th></tr>
+        </thead>
+        <tbody>
+          {% for f in other_files %}
+          <tr>
+            <td class="name-cell">{{ f.original_name }}</td>
+            <td>{{ f.size_display }}</td>
+            <td>{{ f.uploaded_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="section-head">
+    <h2>最近生成的报表</h2>
+    <span class="count">{{ runs|length }} 条</span>
+  </div>
+  {% if runs %}
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>报表</th><th>处理器</th><th>生成时间</th><th>状态</th><th><span class="sr-only">结果</span></th></tr>
+        </thead>
+        <tbody>
+          {% for run in runs %}
+          <tr>
+            <td>报表 #{{ run.id }}</td>
+            <td class="name-cell">{{ run.source.original_name }}</td>
+            <td>{{ run.created_at|date:"Y-m-d H:i" }}</td>
+            <td><span class="badge badge-{{ run.status_class }}">{{ run.status_label }}</span></td>
+            <td class="action-cell"><a class="link" href="{% url 'run-detail' run.id %}">查看结果</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card empty-card"><p class="empty">暂无报表生成记录。</p></div>
+  {% endif %}
+</section>
+{% endblock %}

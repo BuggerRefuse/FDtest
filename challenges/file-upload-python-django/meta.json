@@ -15,6 +15,6 @@
   "flagType": "env",
   "verifyPath": "/verify",
   "difficulty": "medium",
-  "hint": "头像上传接口对文件类型和后缀的校验不够严格，尝试让服务端执行你上传的内容。",
+  "hint": "报表工作台上传接口对文件类型和后缀的校验不够严格，尝试让服务端执行你上传的内容。",
   "timeoutMinutes": 30
 }

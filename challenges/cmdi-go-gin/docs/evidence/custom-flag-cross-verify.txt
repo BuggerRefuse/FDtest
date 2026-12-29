@@ -1,0 +1,1 @@
+﻿cross-instance checks: B+dev={"passed":false} A+Bcustom={"passed":false} B+Bcustom={"passed":true}

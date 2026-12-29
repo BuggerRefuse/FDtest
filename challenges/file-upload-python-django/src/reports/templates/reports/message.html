@@ -1,0 +1,19 @@
+{% extends "reports/base.html" %}
+
+{% block title %}{{ title }} · ReportDesk{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>{{ title }}</h1>
+    <p>ReportDesk 报表工作台</p>
+  </div>
+</section>
+
+<section class="card message-card">
+  <p>{{ message }}</p>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{% url 'dashboard' %}">返回工作台</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+# 运行依赖（全部锁定版本；容器内由 pip 安装）
+# 说明：tzdata 只在 Windows 宿主上被 Django 声明为依赖，Linux 运行镜像不需要；
+# USE_TZ=False，因此不在镜像中固定 tzdata。
+Django==5.2.20
+gunicorn==27.0.1
+asgiref==3.14.0
+sqlparse==0.6.1
+packaging==26.4

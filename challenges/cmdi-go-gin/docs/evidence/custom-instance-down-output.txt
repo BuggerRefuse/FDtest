@@ -1,0 +1,6 @@
+ Container cns-cmdi-custom-app-1 Stopping
+ Container cns-cmdi-custom-app-1 Stopped
+ Container cns-cmdi-custom-app-1 Removing
+ Container cns-cmdi-custom-app-1 Removed
+ Network cns-cmdi-custom_default Removing
+ Network cns-cmdi-custom_default Removed

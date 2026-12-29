@@ -1,0 +1,24 @@
+=== cmdi-go-gin smoke test | base=http://127.0.0.1:18005 ===
+[PASS] healthz returns 200 UP | HTTP 200 {"service":"netops-diagnostics","status":"UP"}
+[PASS] home page renders the light NetOps connectivity diagnostics UI | HTTP 200 bytes=4106
+[PASS] home page contains no challenge hints, verify endpoint or flag form | only brand, diagnostics form and result area are rendered
+[PASS] health and home do not directly leak the flag | no flag value in /healthz or /
+[PASS] front-end renders server data with textContent and has no HTML injection sink | HTTP 200 bytes=4546
+[PASS] light-theme stylesheet is served with the expected content type | HTTP 200 Content-Type=text/css; charset=utf-8
+[PASS] normal diagnosis of 127.0.0.1 sends real ICMP echo and exits 0 | HTTP 200 exitCode=0 durationMs=1014
+[PASS] normal diagnosis output does not contain the flag | ICMP echo output only
+[PASS] hostname diagnosis (localhost) also works | HTTP 200 exitCode=0
+[PASS] empty host is rejected | HTTP 400 error=请输入目标主机或 IP 地址。
+[PASS] oversized host is rejected | HTTP 400 error=目标地址过长，最多支持 512 个字符。
+[PASS] malformed diagnosis JSON is rejected with 400 | HTTP 400 {"error":"请求格式不正确，请输入 JSON 请求体。"}
+[PASS] /verify rejects wrong flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects missing flag field | HTTP 200 {"passed":false}
+[PASS] /verify rejects empty flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects non-string flag | HTTP 200 {"passed":false}
+[PASS] command injection `127.0.0.1; cat /flag` returns exit 0 with the flag in stdout | HTTP 200 exitCode=0 output_tail=flag{dev_cmdi_go_gin_2026}
+[PASS] flag extracted via command injection equals the expected injected flag | expected=flag{dev_cmdi_go_gin_2026} extracted=flag{dev_cmdi_go_gin_2026}
+[PASS] /verify accepts the flag extracted via command injection | HTTP 200 {"passed":true} | extracted=flag{dev_cmdi_go_gin_2026}
+[PASS] injected `id` confirms the diagnostic shell runs as non-root uid 10001 | HTTP 200 exitCode=0 output_tail=uid=10001(netops) gid=10001(netops) groups=10001(netops)
+[PASS] injected `exit 7` is reported as exitCode 7 in the diagnosis result | HTTP 200 exitCode=7
+[PASS] flag files are not publicly served over HTTP | /flag=404, /flag.txt=404, /app/flag.txt=404
+=== RESULT: 22/22 checks passed, 0 failed ===

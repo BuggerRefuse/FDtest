@@ -1,0 +1,25 @@
+=== deserialize-python-django smoke test | base=http://127.0.0.1:18006 ===
+[PASS] healthz returns 200 UP | HTTP 200 {"status": "UP", "app": "UP"}
+[PASS] healthz does not expose the runtime flag | no flag in health JSON
+[PASS] home page renders the Chinese workbench preferences UI | HTTP 200 bytes=30571
+[PASS] home page contains no challenge hints, flag form or solution words | business preferences page only
+[PASS] home page does not contain the expected flag | no flag in HTML
+[PASS] GET /api/preferences returns the default profile | HTTP 200 preferences={'display_name': '林晓', 'theme': 'light', 'language': 'zh-CN', 'density': 'comfortable', 'sidebar': True, 'start_page': 'overview'}
+[PASS] preferences API does not expose the runtime flag | no flag in default preferences JSON
+[PASS] flag file is not served by the web application | GET /flag=404 GET /app/flag=404
+[PASS] export builds Base64 pickled preferences for the default profile | HTTP 200 export_len=180 decoded_type=dict
+[PASS] export encodes submitted custom preferences as a pickled dict | HTTP 200 export_len=164 decoded_type=dict
+[PASS] export string does not embed the flag | flag absent from exported data
+[PASS] export rejects unsupported preference values with 400 | HTTP 400 {"ok": false, "error": "配置项 theme 的取值无效"}
+[PASS] normal import restores the exported preferences | HTTP 200 resultType=dict result={'display_name': '周宁', 'theme': 'mint', 'language': 'en', 'density': 'compact', 'sidebar': False, 'start_page': 'tasks'}
+[PASS] import rejects invalid Base64 with 400 | HTTP 400 {"ok": false, "error": "导入串格式不正确，请检查后重试"}
+[PASS] import rejects a non-pickle Base64 payload with 400 | HTTP 400 {"ok": false, "error": "无法还原该配置，请检查导入串是否完整"}
+[PASS] import treats a missing export field as 400 | HTTP 400 {"ok": false, "error": "请提供要导入的配置串"}
+[PASS] /verify rejects a wrong flag | HTTP 200 {"passed": false}
+[PASS] /verify treats a missing flag field as not passed | HTTP 200 {"passed": false}
+[PASS] /verify treats an empty flag as not passed | HTTP 200 {"passed": false}
+[PASS] malicious pickle executes via __reduce__ and returns a non-dict result | HTTP 200 resultType=str applied=False export_len=108
+[PASS] exploit returns the runtime flag from /app/flag | expected=flag{dev_deserialize_python_django_2026} extracted=flag{dev_deserialize_python_django_2026}
+[PASS] /verify accepts the flag extracted through the malicious pickle | HTTP 200 {"passed": true}
+[PASS] health and normal export/import still work after the exploit | health=200 export=200 import=200 restored={'display_name': '林晓', 'theme': 'light', 'language': 'zh-CN', 'density': 'comfortable', 'sidebar': True, 'start_page': 'overview'}
+=== RESULT: 23/23 checks passed, 0 failed ===

@@ -1,0 +1,53 @@
+# 场景 4：SSRF（Java / Spring Boot / Tomcat + 仅内网可达的 Redis）
+# 统一入口：调度器用 docker compose -p <project> up/down，并通过环境变量 FLAG 注入每实例独立 flag。
+# 本文件不固定 container_name，便于调度器用不同 -p 项目名并发启动多个实例。
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cns-range/ssrf-java-spring:latest
+    ports:
+      # 本地开发默认 8080；并行测试用 HOST_PORT 覆盖（如 18004）
+      - "${HOST_PORT:-8080}:8080"
+    environment:
+      # 生产由调度器注入唯一值；未注入时使用开发默认 flag（与 flag.txt 一致）
+      FLAG: "${FLAG:-flag{dev_ssrf_java_spring_2026}}"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+    depends_on:
+      redis:
+        condition: service_healthy
+    user: "10001:10001"
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 45s
+
+  redis:
+    image: redis:7.4-alpine
+    # 不发布宿主端口：只在本 compose 网络内以服务名 redis:6379 可达。
+    # --timeout 1：空闲 1 秒后关闭连接，使 gopher 仅发送 GET 命令时 curl 也能正常读到响应并退出（见 README）。
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--timeout", "1"]
+    mem_limit: 96m
+    cpus: 0.5
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    stop_grace_period: 10s
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+      start_period: 5s

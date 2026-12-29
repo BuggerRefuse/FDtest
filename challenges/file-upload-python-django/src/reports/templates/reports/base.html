@@ -1,0 +1,24 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}工作台 · ReportDesk{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'reports/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-text"><strong>ReportDesk</strong><span>报表工作台</span></span>
+      </a>
+      <span class="topbar-note">内部工作台</span>
+    </div>
+  </header>
+  <main class="container main">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container footer">ReportDesk 报表工作台</footer>
+</body>
+</html>

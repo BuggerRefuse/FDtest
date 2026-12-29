@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>连通性诊断 · NetOps 网络巡检</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='42' font-size='24' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ENO%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/" aria-label="NetOps 网络巡检首页">
+            <span class="brand-mark">NO</span>
+            <span class="brand-text">NetOps 网络巡检<small>Network Operations</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+            <a class="active" href="/">连通性诊断</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="panel hero">
+        <div class="hero-head">
+            <span class="eyebrow">NETWORK DIAGNOSTICS</span>
+            <h1>连通性诊断</h1>
+            <p class="subtitle">输入目标主机名或 IP 地址，向目标发送 ICMP 探测并查看诊断结果。</p>
+        </div>
+
+        <form id="diagnoseForm" class="diagnose-form" autocomplete="off" novalidate>
+            <label for="host">目标主机 / IP</label>
+            <div class="input-row">
+                <div class="input-wrap">
+                    <span class="input-icon" aria-hidden="true">◎</span>
+                    <input id="host" name="host" type="text" maxlength="512" placeholder="例如 127.0.0.1 或 example.com" spellcheck="false" required aria-describedby="hostHelp">
+                </div>
+                <button type="submit" id="submitBtn" class="btn btn-primary">
+                    <span class="btn-label">开始诊断</span>
+                </button>
+            </div>
+            <div class="form-foot">
+                <span id="hostHelp" class="form-hint">每次发送 2 个探测包，单次诊断最长等待约 8 秒。</span>
+                <div class="quick-targets" aria-label="常用目标">
+                    <span>常用：</span>
+                    <button type="button" class="chip" data-host="127.0.0.1">127.0.0.1</button>
+                    <button type="button" class="chip" data-host="localhost">localhost</button>
+                </div>
+            </div>
+        </form>
+
+        <div id="formMessage" class="notice error" role="alert" hidden></div>
+    </section>
+
+    <section id="resultCard" class="panel result-card" aria-live="polite" hidden>
+        <div class="result-head">
+            <div>
+                <span class="eyebrow">DIAGNOSTIC RESULT</span>
+                <h2>诊断结果</h2>
+            </div>
+            <span id="statusBadge" class="badge">等待结果</span>
+        </div>
+
+        <dl class="meta-grid">
+            <div class="meta-item">
+                <dt>目标</dt>
+                <dd id="resultTarget">—</dd>
+            </div>
+            <div class="meta-item">
+                <dt>退出码</dt>
+                <dd id="resultExit">—</dd>
+            </div>
+            <div class="meta-item">
+                <dt>耗时</dt>
+                <dd id="resultDuration">—</dd>
+            </div>
+        </dl>
+
+        <div class="terminal">
+            <div class="terminal-head">
+                <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>命令输出</span>
+                <button type="button" id="copyBtn" class="copy-btn" hidden>复制输出</button>
+            </div>
+            <pre id="resultOutput" class="terminal-body" tabindex="0">暂无诊断结果。</pre>
+        </div>
+        <p id="resultFoot" class="result-foot" hidden></p>
+    </section>
+</main>
+
+<footer class="site-footer">NetOps 网络巡检 · 内部网络诊断工具</footer>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

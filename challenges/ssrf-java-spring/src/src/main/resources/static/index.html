@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>素材预览</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>素材预览</span>
+        </div>
+        <div class="topbar-note">链接内容提取工具</div>
+    </div>
+</header>
+
+<main class="page">
+    <section class="hero">
+        <h1>链接预览</h1>
+        <p>粘贴一个链接，快速生成可读的标题与正文摘要，方便整理素材与资料。</p>
+    </section>
+
+    <section class="panel">
+        <form id="preview-form" autocomplete="off">
+            <label for="url-input">链接地址</label>
+            <div class="input-row">
+                <input id="url-input" name="url" type="text"
+                       placeholder="https://example.com/article"
+                       value="http://127.0.0.1:8080/demo/article.html"
+                       spellcheck="false">
+                <button id="preview-button" class="primary" type="submit">生成预览</button>
+            </div>
+            <div class="form-hint">
+                <span>支持网页与文本链接</span>
+                <button id="example-button" class="link-button" type="button">填入示例链接</button>
+            </div>
+        </form>
+        <div id="alert" class="alert" role="alert" hidden></div>
+    </section>
+
+    <section id="result-panel" class="panel result-panel" hidden>
+        <div class="result-head">
+            <div class="result-heading">
+                <span class="eyebrow">预览结果</span>
+                <h2 id="result-title"></h2>
+            </div>
+            <span id="result-status" class="status-pill"></span>
+        </div>
+        <div class="meta-row">
+            <span id="result-type" class="meta-item"></span>
+            <span id="result-size" class="meta-item"></span>
+            <span id="result-time" class="meta-item"></span>
+        </div>
+        <div class="content-label">正文内容</div>
+        <pre id="result-content" class="preview-content"></pre>
+    </section>
+</main>
+
+<footer class="footer">素材预览工具 · 用于整理与阅读链接内容</footer>
+<script src="/app.js"></script>
+</body>
+</html>

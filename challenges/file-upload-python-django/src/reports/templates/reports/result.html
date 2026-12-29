@@ -1,0 +1,60 @@
+{% extends "reports/base.html" %}
+
+{% block title %}报表生成结果 · ReportDesk{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>报表生成结果</h1>
+    <p>以下为本次报表处理器的运行状态与输出。</p>
+  </div>
+</section>
+
+<section class="card result-card">
+  <dl class="result-meta">
+    <div>
+      <dt>处理器</dt>
+      <dd>{{ run.source.original_name }}</dd>
+    </div>
+    <div>
+      <dt>生成时间</dt>
+      <dd>{{ run.created_at|date:"Y-m-d H:i:s" }}</dd>
+    </div>
+    <div>
+      <dt>耗时</dt>
+      <dd>{{ run.duration_ms }} ms</dd>
+    </div>
+    <div>
+      <dt>状态</dt>
+      <dd>
+        <span class="badge badge-{{ run.status_class }}">{{ run.status_label }}</span>
+        {% if not run.timed_out and run.exit_code != 0 %}<span class="meta-note">退出状态 {{ run.exit_code }}</span>{% endif %}
+      </dd>
+    </div>
+  </dl>
+
+  {% if run.timed_out %}
+  <div class="notice notice-warn" role="status">处理器运行超时，已终止执行。</div>
+  {% endif %}
+
+  <div class="output-block">
+    <h2>标准输出</h2>
+    {% if run.stdout %}
+    <pre class="output">{{ run.stdout }}</pre>
+    {% else %}
+    <p class="empty">本次运行没有标准输出。</p>
+    {% endif %}
+  </div>
+
+  {% if run.stderr %}
+  <div class="output-block">
+    <h2>错误输出</h2>
+    <pre class="output output-error">{{ run.stderr }}</pre>
+  </div>
+  {% endif %}
+
+  <div class="actions">
+    <a class="btn btn-secondary" href="{% url 'dashboard' %}#files">返回工作台</a>
+  </div>
+</section>
+{% endblock %}
