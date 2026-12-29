@@ -66,6 +66,22 @@ class InstanceServiceTest {
     }
 
     @Test
+    void launchReusesExistingLocalInstanceWhenSchedulerReturnsActiveInstance() {
+        when(catalogService.find("scene-a")).thenReturn(Optional.of(new ScenarioDefinition(meta("scene-a"), true)));
+        ChallengeInstance existing = instance("inst-1", 1L, "scene-a", "starting");
+        when(instanceRepository.findByInstanceId("inst-1")).thenReturn(Optional.of(existing));
+        when(schedulerClient.create("scene-a", actor)).thenReturn(
+                new SchedulerInstance("inst-1", "scene-a", "/instance/inst-1/", "running", null, null));
+
+        InstanceView result = instanceService.launch(actor, "scene-a");
+
+        assertThat(result.instanceId()).isEqualTo("inst-1");
+        assertThat(result.status()).isEqualTo("running");
+        assertThat(result.createdAt()).isEqualTo(existing.getCreatedAt());
+        verify(instanceRepository).save(existing);
+    }
+
+    @Test
     void submitRejectsInstanceOwnedByAnotherUser() {
         when(catalogService.find("scene-a")).thenReturn(Optional.of(new ScenarioDefinition(meta("scene-a"), true)));
         ChallengeInstance instance = instance("inst-1", 2L, "scene-a", "running");

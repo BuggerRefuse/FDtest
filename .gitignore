@@ -11,3 +11,4 @@ deploy/
 !challenges/sqli-java-spring/app/sqli-java-spring.jar
 *.zip
 .env
+data/

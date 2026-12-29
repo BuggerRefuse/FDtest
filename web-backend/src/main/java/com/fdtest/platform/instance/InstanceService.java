@@ -39,6 +39,16 @@ public class InstanceService {
         if (created == null || created.instanceId() == null || created.instanceId().isBlank()) {
             throw new BusinessException(502, "invalid scheduler create response");
         }
+        ChallengeInstance existing = instanceRepository.findByInstanceId(created.instanceId()).orElse(null);
+        if (existing != null) {
+            if (!Objects.equals(existing.getUserId(), actor.id())) {
+                throw new BusinessException(404, "instance not found");
+            }
+            updateFromRemote(existing, created);
+            existing.setSceneId(sceneId);
+            instanceRepository.save(existing);
+            return InstanceView.from(existing);
+        }
         LocalDateTime now = LocalDateTime.now();
         ChallengeInstance instance = new ChallengeInstance();
         instance.setInstanceId(created.instanceId());

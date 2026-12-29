@@ -1,0 +1,22 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: fdtest-scheduler-service
+
+app:
+  scheduler:
+    challenges-root: ${CHALLENGES_ROOT:../challenges}
+    state-file: ${SCHEDULER_STATE_FILE:./data/instances.json}
+    max-instances-per-user: ${SCHEDULER_MAX_INSTANCES_PER_USER:3}
+    max-instances-total: ${SCHEDULER_MAX_INSTANCES_TOTAL:20}
+    compose-up-timeout-seconds: ${SCHEDULER_COMPOSE_UP_TIMEOUT_SECONDS:600}
+    compose-down-timeout-seconds: ${SCHEDULER_COMPOSE_DOWN_TIMEOUT_SECONDS:30}
+    proxy-connect-timeout-ms: ${SCHEDULER_PROXY_CONNECT_TIMEOUT_MS:3000}
+    proxy-read-timeout-ms: ${SCHEDULER_PROXY_READ_TIMEOUT_MS:15000}
+    cleanup-interval-ms: ${SCHEDULER_CLEANUP_INTERVAL_MS:30000}
+
+logging:
+  level:
+    com.fdtest.scheduler: info

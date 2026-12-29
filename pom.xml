@@ -10,5 +10,6 @@
     <name>FDtest</name>
     <modules>
         <module>web-backend</module>
+        <module>scheduler-service</module>
     </modules>
 </project>
