@@ -1,0 +1,42 @@
+=== xxe-python-django smoke test | base=http://127.0.0.1:18020 | expected_flag=<provided> ===
+[PASS] healthz returns 200 with status UP | HTTP 200 {"status": "UP", "app": "InvoiceFlow"}
+[PASS] health endpoint does not leak the flag | no flag value in /healthz
+[PASS] home renders the Chinese invoice import workspace | HTTP 200 bytes=9381
+[PASS] home prefills a valid normal sample XML and no XML entity payload | sample chars=1038
+[PASS] home page has a CSRF token before submitting | token length=64
+[PASS] workspace stylesheet is served to browsers | HTTP 200 content-type=text/css; charset="utf-8" bytes=22959
+[PASS] site icon is served as a static asset | HTTP 200 content-type=image/svg+xml
+[PASS] home contains no challenge hints, scoring or flag submission UI | only business workspace content is rendered
+[PASS] initial home page does not leak the flag | no flag value in initial HTML
+[PASS] invoice import form enforces CSRF protection | POST without CSRF token -> HTTP 403
+[PASS] normal sample XML submitted from the editor parses successfully | HTTP 200 bytes=14427
+[PASS] parsed preview shows invoice title, parties, line items and totals | all 17 expected values present
+[PASS] sample result labels its source and shows no error | source=示例报文
+[PASS] a normal invoice title containing markup-like text is parsed and escaped | HTTP 200 DOM title="电子发票<script>alert('invoice')</script>{{ 7*7 }}"; raw script rendered=False
+[PASS] Django template syntax in invoice values is rendered literally (no SSTI) | DOM title="电子发票<script>alert('invoice')</script>{{ 7*7 }}"
+[PASS] normal XML file upload is accepted and parsed | HTTP 200
+[PASS] uploaded invoice fields are rendered from the uploaded file | FP-2026-0099 / 星河书店 / 数据备份服务 present
+[PASS] uploaded file takes precedence over textarea content | textarea sample buyer '青禾设计工作室' absent from result
+[PASS] malformed XML returns a friendly 400 page without a traceback | HTTP 400
+[PASS] an XML document with an unexpected root is rejected with a friendly 400 | HTTP 400
+[PASS] an empty XML submission returns a friendly 400 | HTTP 400
+[PASS] oversized XML is rejected with a friendly 413 and the 256 KB limit | HTTP 413 submitted bytes=262179
+[PASS] the flag file is not served by any direct or static URL | /flag=404, /app/flag=404, /static/flag=404
+[PASS] smoke test constructs the exact external-entity payload | ENTITY xxe SYSTEM "file:///app/flag" referenced in title and buyer
+[PASS] XXE payload uploaded as XML parses successfully and reaches the preview | HTTP 200
+[PASS] external entity is expanded into the invoice title field | title=flag{custom_xxe_instance_b_7e4c1a}
+[PASS] external entity is expanded into the buyer name field | buyer=flag{custom_xxe_instance_b_7e4c1a}
+[PASS] the XXE result matches the runtime flag | expected=flag{custom_xxe_instance_b_7e4c1a} extracted=flag{custom_xxe_instance_b_7e4c1a}
+[PASS] XXE also succeeds when the payload is pasted into the XML editor | HTTP 200 inline title=flag{custom_xxe_instance_b_7e4c1a}
+[PASS] /verify rejects a wrong flag | HTTP 200 {"passed": false}
+[PASS] /verify treats a missing flag as not passed | HTTP 200 {"passed": false}
+[PASS] /verify treats an empty flag as not passed | HTTP 200 {"passed": false}
+[PASS] /verify treats a non-string flag as not passed | HTTP 200 {"passed": false}
+[PASS] /verify treats a null flag as not passed | HTTP 200 {"passed": false}
+[PASS] /verify treats malformed JSON as not passed | HTTP 200 {"passed": false}
+[PASS] /verify accepts the flag obtained through XXE | HTTP 200 {"passed": true}
+[PASS] /verify rejects non-POST methods with 405 and passed=false | HTTP 405 {"passed": false}
+[PASS] health endpoint remains UP after the exploit | HTTP 200 {"status": "UP", "app": "InvoiceFlow"}
+[PASS] a clean home page after the exploit still contains no flag | HTTP 200 sample restored; flag absent
+[PASS] normal invoice parsing still works after the exploit | HTTP 200
+=== RESULT: 40/40 checks passed, 0 failed ===

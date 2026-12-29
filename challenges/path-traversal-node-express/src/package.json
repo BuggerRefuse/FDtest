@@ -1,0 +1,17 @@
+{
+  "name": "path-traversal-node-express",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CNS-A 靶场场景 9：路径遍历 / LFI（Node.js + Express + EJS + Nginx，教学专用，故意存在漏洞）",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ejs": "3.1.10",
+    "express": "4.21.2"
+  }
+}

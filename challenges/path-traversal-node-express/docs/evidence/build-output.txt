@@ -1,0 +1,66 @@
+ Image cns-range/path-traversal-node-express:latest Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 679B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 2.21kB done
+#2 DONE 0.2s
+
+#3 [internal] load metadata for docker.io/library/node:20-bookworm-slim
+#3 DONE 0.6s
+
+#4 [ 1/13] FROM docker.io/library/node:20-bookworm-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0
+#4 resolve docker.io/library/node:20-bookworm-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 224B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 689B done
+#6 DONE 0.0s
+
+#7 [ 9/10] COPY flag.txt /app/flag.txt
+#7 CACHED
+
+#8 [ 2/10] RUN set -e;     for attempt in 1 2 3 4 5; do         if apt-get update            && apt-get install -y --no-install-recommends -t bookworm nginx ca-certificates; then             break;         fi;         echo ">>> apt attempt ${attempt} failed, retrying in 5s...";         if [ "${attempt}" = "5" ]; then exit 1; fi;         sleep 5;         rm -rf /var/lib/apt/lists/*;     done;     rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/default;     /usr/sbin/nginx -v
+#8 CACHED
+
+#9 [ 4/10] COPY src/package.json src/package-lock.json ./
+#9 CACHED
+
+#10 [ 6/10] COPY src/ ./
+#10 CACHED
+
+#11 [ 8/10] COPY docker/entrypoint.sh /app/entrypoint.sh
+#11 CACHED
+
+#12 [ 7/10] COPY docker/nginx.conf /app/nginx/nginx.conf
+#12 CACHED
+
+#13 [ 3/10] WORKDIR /app
+#13 CACHED
+
+#14 [ 5/10] RUN set -e;     for attempt in 1 2 3 4 5; do         if npm ci --omit=dev --no-audit --no-fund --registry=https://registry.npmmirror.com; then             exit 0;         fi;         echo ">>> npm ci attempt ${attempt} failed, retrying in 5s...";         sleep 5;     done;     echo ">>> npm ci failed after 5 attempts";     exit 1
+#14 CACHED
+
+#15 [10/10] RUN chmod 755 /app/entrypoint.sh     && chmod 644 /app/flag.txt     && install -o node -g node -m 600 /dev/null /app/flag     && mkdir -p /home/node/nginx     && chown -R node:node /home/node
+#15 CACHED
+
+#16 exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:4cffba35447c1836bb08aa8f69cddfdbf9f0d21b7db7655d4690f5a06cf6cdca 0.0s done
+#16 exporting config sha256:5f2cb4719d7c11ff6c83c32d44c5e0a05f6c40f3db68b19b8627334790d526d4 done
+#16 exporting attestation manifest sha256:1cb6ad7db8cad5e9931c576886cc7143ce059c5e6dc6ca2c35cabcfda029db79 0.1s done
+#16 exporting manifest list sha256:dce8b0e6990b8ad745eb0329d4fbe8ccd8ef5d5b14c3e1f73ede8b443cd5defd
+#16 exporting manifest list sha256:dce8b0e6990b8ad745eb0329d4fbe8ccd8ef5d5b14c3e1f73ede8b443cd5defd 0.1s done
+#16 naming to docker.io/cns-range/path-traversal-node-express:latest 0.0s done
+#16 unpacking to docker.io/cns-range/path-traversal-node-express:latest 0.0s done
+#16 DONE 0.3s
+
+#17 resolving provenance for metadata file
+#17 DONE 0.0s
+ Image cns-range/path-traversal-node-express:latest Built

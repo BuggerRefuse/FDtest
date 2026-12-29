@@ -1,0 +1,34 @@
+﻿=== csrf-java-spring smoke test | base=http://127.0.0.1:18008 | expected=<provided> ===
+[PASS] healthz returns 200 UP | HTTP 200 {"service":"noticehub","status":"UP"}
+[PASS] healthz does not leak the flag | expected flag not present
+[PASS] home renders the Chinese NoticeHub feedback center | HTTP 200 bytes=4971
+[PASS] home hides challenge hints and internal implementation words | business UI only
+[PASS] stylesheet loads with CSS content type | HTTP 200 content-type=text/css bytes=8597
+[PASS] front-end script loads and uses textContent for dynamic values | HTTP 200 bytes=7309
+[PASS] public flag is not available before the administrator state change | HTTP 404 {"error":"公告尚未公开","published":false}
+[PASS] admin login page is forbidden from outside the container loopback | HTTP 403
+[PASS] the random admin password cannot be bypassed from the published port | HTTP 403
+[PASS] state-changing admin endpoint requires an authenticated admin session | HTTP 401 {"ok":false,"error":"需要管理员会话"}
+[PASS] a normal HTML feedback is accepted | HTTP 202 id=01571da8
+[PASS] the admin browser reviews the normal feedback without publishing the flag | status=viewed
+[PASS] normal feedback response contains no flag | checked status view
+[PASS] flag remains private after the normal feedback | HTTP 404
+[PASS] the malicious HTML feedback is accepted | HTTP 202 id=5387bf2b
+[PASS] the admin browser automatically completes the CSRF state change | status=completed changed=True
+[PASS] delivery is attributed to the real HtmlUnit browser engine | engine=HtmlUnit 4.20.0
+[PASS] delivery is a cross-port preview request with a Referer from 127.0.0.1:18081 | target=/api/admin/settings/publish referer=http://127.0.0.1:18081/preview/5387bf2be50c83ee1
+[PASS] the browser automatically carried the administrator session cookie | sessionCookieCarried=True adminSessionVerified=True
+[PASS] the state change used the unprotected GET endpoint | method=GET publicFlag=True
+[PASS] the status response is now public without revealing cookies or passwords | only non-sensitive delivery metadata is present
+[PASS] the public flag is available only after the CSRF state change | HTTP 200 published=True
+[PASS] the published flag contains the flag{...} format | length=31
+[PASS] the published flag equals the injected expected flag | expected=flag{dev_csrf_java_spring_2026} extracted=flag{dev_csrf_java_spring_2026}
+[PASS] /verify rejects a wrong flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects a missing flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects an empty flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects a non-string flag | HTTP 200 {"passed":false}
+[PASS] /verify accepts the flag obtained through the CSRF chain and returns only passed | HTTP 200 {"passed":true}
+[PASS] /verify never echoes the expected flag in its response | correct-flag response checked
+[PASS] the home page still renders after the exploit | HTTP 200
+[PASS] the admin login remains blocked from the published port after the exploit | HTTP 403
+=== RESULT: 32/32 checks passed, 0 failed ===

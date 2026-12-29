@@ -1,0 +1,36 @@
+# 场景 11：软件供应链失效 —— 旧版 vm2 沙箱逃逸（Node.js / Express）
+# 统一入口：调度器用 docker compose -p <project> up/down，并通过环境变量 FLAG 注入每实例独立 flag。
+# 本文件不固定 container_name，便于调度器并发启动多个实例。
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cns-range/supply-chain-node-express:latest
+    ports:
+      # 本地开发默认 3000；调度器可用 HOST_PORT=0 让 Docker 随机分配宿主端口。
+      - "${HOST_PORT:-3000}:3000"
+    environment:
+      # 生产由调度器注入唯一值；未注入时使用开发默认 flag（与 flag.txt 一致，仅供本地开发/验收）。
+      FLAG: "${FLAG:-flag{dev_supply_chain_node_express_2026}}"
+      NODE_ENV: "production"
+      PORT: "3000"
+      TZ: "Asia/Shanghai"
+    user: "10001:10001"
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 128
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    stop_grace_period: 10s
+    healthcheck:
+      # 使用应用自带的 node 健康检查脚本，不额外安装 curl / wget。
+      test: ["CMD", "node", "/app/healthcheck.js"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s

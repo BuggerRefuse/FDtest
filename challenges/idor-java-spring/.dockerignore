@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+*.log
+.tmp
+docs
+scripts
+README.md
+meta.json
+cookies*.txt
+src/target
+**/__pycache__

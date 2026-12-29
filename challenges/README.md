@@ -17,7 +17,7 @@ challenges/<id>/
 - 调度器为每个实例生成独立 `FLAG` 环境变量，应用启动时读取 `FLAG` 并写入自己的 flag 位置。
 - 每个场景必须实现 `POST /verify`，请求体 `{"flag":"..."}`，返回 `{"passed": true|false}`。
 - `meta.json` 字段按 `shared/schemas/scenario.schema.json` 填写。
-- 当前共有 15 个正式场景目录（`_template/` 不计）：`sqli-java-spring`、`xss-node-express`、`file-upload-python-django`、`ssrf-java-spring`、`cmdi-go-gin`、`deserialize-python-django` 已完成，其余 9 个目前仅有 `meta.json` 占位（另含空的 `src/` 目录）。补齐 `docker-compose.yml`、`Dockerfile` 和源码后，平台场景卡片会自动变为“可启动”，不需要改网页后端代码。
+- 当前共有 15 个正式场景目录（`_template/` 不计）：场景 #1–#11（SQL 注入、XSS、文件上传、SSRF、命令注入、不安全反序列化、IDOR、CSRF、路径遍历、XXE、旧版 vm2 供应链失效）已完成，其余 4 个（`crypto-go-gin`、`auth-jwt-java-spring`、`logging-python-django`、`exceptional-go-gin`）仅有 `meta.json` 占位与空的 `src/`。补齐 `docker-compose.yml`、`Dockerfile` 和源码后，平台场景卡片会自动变为“可启动”，不需要改网页后端代码。
 
 ## 新场景步骤
 

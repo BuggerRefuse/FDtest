@@ -1,0 +1,6 @@
+ Container cns-path-traversal-app-1 Recreate
+ Container cns-path-traversal-app-1 Recreated
+ Container cns-path-traversal-app-1 Starting
+ Container cns-path-traversal-app-1 Started
+NAME                       IMAGE                                          COMMAND                SERVICE   CREATED        STATUS                                     PORTS
+cns-path-traversal-app-1   cns-range/path-traversal-node-express:latest   "/app/entrypoint.sh"   app       1 second ago   Up Less than a second (health: starting)   0.0.0.0:18009->3000/tcp, [::]:18009->3000/tcp

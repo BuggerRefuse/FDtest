@@ -1,0 +1,12 @@
+# 本地 Maven 工具链 / 构建产物（不纳入交付）
+.tools/
+src/target/
+target/
+*.class
+*.jar
+*.log
+
+# 编辑器
+.idea/
+.vscode/
+*.iml

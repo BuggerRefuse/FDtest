@@ -15,6 +15,6 @@
   "flagType": "env",
   "verifyPath": "/verify",
   "difficulty": "medium",
-  "hint": "修改资料的接口没有校验请求来源，尝试让已登录的管理员触发一次状态变更。",
+  "hint": "管理员会用浏览器预览你提交的 HTML，预览环境中的应用地址是 http://127.0.0.1:8080。公告公开接口 /api/admin/settings/publish 未校验请求来源；尝试让已登录管理员的浏览器自动发起该请求，公开后访问 /api/public/flag 获取公告口令。",
   "timeoutMinutes": 30
 }

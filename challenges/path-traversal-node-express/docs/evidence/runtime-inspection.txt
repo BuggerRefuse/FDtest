@@ -1,0 +1,112 @@
+﻿===== runtime inspection: cns-path-traversal =====
+### timestamp
+2026-12-29 21:45:43 +08:00
+
+### compose ps
+NAME                       IMAGE                                          COMMAND                SERVICE   CREATED          STATUS                    PORTS
+cns-path-traversal-app-1   cns-range/path-traversal-node-express:latest   "/app/entrypoint.sh"   app       43 seconds ago   Up 42 seconds (healthy)   0.0.0.0:18009->3000/tcp, [::]:18009->3000/tcp
+
+### image id / size
+sha256:dce8b0e6990b8ad745eb0329d4fbe8ccd8ef5d5b14c3e1f73ede8b443cd5defd size=327573754
+
+### container image id
+image=sha256:dce8b0e6990b8ad745eb0329d4fbe8ccd8ef5d5b14c3e1f73ede8b443cd5defd name=/cns-path-traversal-app-1
+
+### container inspect (state/user/limits/security/ports)
+Name=/cns-path-traversal-app-1 State=running Health=healthy Image=cns-range/path-traversal-node-express:latest User=1000:1000 Memory=268435456 NanoCpus=1000000000 PidsLimit=256 ReadonlyRootfs=false CapDrop=["ALL"] CapAdd=null SecurityOpt=["no-new-privileges:true"] RestartPolicy=no Ports={"3000/tcp":[{"HostIp":"0.0.0.0","HostPort":"18009"},{"HostIp":"::","HostPort":"18009"}]}
+
+### docker top (processes)
+USER                PID                 PPID                COMMAND
+1000                4379                4355                /bin/bash /app/entrypoint.sh
+1000                4432                4379                node /app/app.js
+1000                4433                4379                nginx: master process /usr/sbin/nginx -c /app/nginx/nginx.conf -g daemon off;
+1000                4434                4433                nginx: worker process
+
+### id inside container
+uid=1000(node) gid=1000(node) groups=1000(node)
+
+### pid 1 capabilities
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+
+### node process capabilities
+PID=11
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+PID=134
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+
+### app directory and flag permissions
+drwxr-xr-x 1 root root 4096 Dec 29 21:40 /app
+drwxr-xr-x 2 root root 4096 Dec 29 21:38 /app/docs
+-rwxr-xr-x 1 root root 2451 Dec 29 21:37 /app/entrypoint.sh
+-rw------- 1 node node   42 Dec 29 21:45 /app/flag
+-rw-r--r-- 1 root root   43 Dec 29 21:37 /app/flag.txt
+drwxr-xr-x 2 root root 4096 Dec 29 21:40 /app/public
+---
+600 node:node /app/flag
+644 root:root /app/flag.txt
+755 root:root /app/docs
+755 root:root /app/docs/product-manual.md
+755 root:root /app/entrypoint.sh
+
+### flag file byte length and value (development FLAG; evidence only)
+42
+flag{dev_path_traversal_node_express_2026}
+
+### FLAG environment value
+flag{dev_path_traversal_node_express_2026}
+
+### runtime versions
+v20.20.2
+nginx version: nginx/1.22.1
+path-traversal-node-express@1.0.0 /app
+├── ejs@3.1.10
+└── express@4.21.2
+
+
+### cgroup memory (limit/current/peak/events)
+memory.max=268435456
+memory.current=24117248
+memory.peak=62943232
+memory.events:
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+
+### docker stats snapshot
+cns-path-traversal-app-1 | CPU=18.21% | MEM=19.35MiB / 256MiB (7.56%) | PIDS=14
+
+### container logs (last 12 lines, no flag literal)
+app-1  | [entrypoint] runtime flag file ready at /app/flag (owner uid 1000, mode 0600); value not logged.
+app-1  | [entrypoint] starting DocHub Express app on 127.0.0.1:3001 (flag injected)...
+app-1  | [entrypoint] starting Nginx reverse proxy on 0.0.0.0:3000 ...
+app-1  | [dochub] Express listening on http://127.0.0.1:3001 (documents: /app/docs)
+
+### docker logs containing literal 'flag{' count
+0
+
+### nginx access/error logs containing literal flag{
+/home/node/nginx/logs/access.log:0
+/home/node/nginx/logs/error.log:0
+
+### nginx access log sample (tail 6)
+172.31.0.1 - - [29/Dec/2026:21:45:32 +0800] "POST /verify HTTP/1.1" 200 16 "-" "curl/8.23.0"
+172.31.0.1 - - [29/Dec/2026:21:45:34 +0800] "POST /verify HTTP/1.1" 200 16 "-" "curl/8.23.0"
+172.31.0.1 - - [29/Dec/2026:21:45:36 +0800] "POST /verify HTTP/1.1" 200 16 "-" "curl/8.23.0"
+127.0.0.1 - - [29/Dec/2026:21:45:37 +0800] "GET /healthz HTTP/1.1" 200 45 "-" "node"
+127.0.0.1 - - [29/Dec/2026:21:45:42 +0800] "GET /healthz HTTP/1.1" 200 45 "-" "node"
+127.0.0.1 - - [29/Dec/2026:21:45:47 +0800] "GET /healthz HTTP/1.1" 200 45 "-" "node"

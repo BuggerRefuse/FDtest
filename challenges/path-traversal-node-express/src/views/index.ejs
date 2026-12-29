@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocHub 文档中心</title>
+    <meta name="description" content="DocHub 文档中心：集中查阅并下载产品手册、培训资料与季度报告。">
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip-link" href="#documents">跳到资料列表</a>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="/" aria-label="DocHub 文档中心首页">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 3.5h7.2L18.5 7.8V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5Z"/>
+                    <path d="M14 3.8V8h4.2"/>
+                    <path d="M8.8 12.4h6.4M8.8 16h4.6"/>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <span class="brand-name">DocHub</span>
+                <span class="brand-sub">文档中心</span>
+            </span>
+        </a>
+        <div class="header-meta">
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span>内部资料库</span>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="container hero-inner">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>团队知识 · 集中管理</p>
+                <h1>团队文档，<span>一处取用</span></h1>
+                <p class="hero-desc">产品手册、培训资料与季度报告集中维护，始终保持最新版本。找到需要的资料，一键下载即可。</p>
+                <div class="hero-facts">
+                    <div class="fact">
+                        <span class="fact-value"><%= total %></span>
+                        <span class="fact-label">份公开资料</span>
+                    </div>
+                    <span class="fact-divider" aria-hidden="true"></span>
+                    <div class="fact">
+                        <span class="fact-value fact-value--date"><%= latestUpdated %></span>
+                        <span class="fact-label">最近更新</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-art" aria-hidden="true">
+                <div class="art-card art-card--back">
+                    <span class="art-skel art-skel--w60"></span>
+                    <span class="art-skel"></span>
+                    <span class="art-skel"></span>
+                    <span class="art-skel art-skel--w45"></span>
+                </div>
+                <div class="art-card art-card--mid">
+                    <span class="art-skel art-skel--w50"></span>
+                    <span class="art-skel"></span>
+                    <span class="art-skel art-skel--w70"></span>
+                </div>
+                <div class="art-card art-card--front">
+                    <div class="art-front-head">
+                        <span class="art-doc-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M7 3.5h7.2L18.5 7.8V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5Z"/>
+                                <path d="M14 3.8V8h4.2"/>
+                                <path d="M8.8 12.4h6.4M8.8 16h4.6"/>
+                            </svg>
+                        </span>
+                        <span class="art-tag">最新版</span>
+                    </div>
+                    <strong class="art-title">产品手册</strong>
+                    <span class="art-sub">DocHub Product Guide</span>
+                    <div class="art-progress"><span></span></div>
+                    <div class="art-foot">
+                        <span>12 月更新</span>
+                        <span>v2.4</span>
+                    </div>
+                </div>
+                <div class="art-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m5 12.5 4.2 4.2L19 7"/>
+                    </svg>
+                    <span>已同步最新版本</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="library" id="documents" aria-labelledby="documents-title">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <h2 id="documents-title">资料列表</h2>
+                    <p>资料按主题分类整理，点击卡片底部的按钮即可下载原文件。</p>
+                </div>
+                <span class="count-pill">共 <%= total %> 份</span>
+            </div>
+
+            <div class="doc-grid">
+                <% documents.forEach(function (doc) { %>
+                <article class="doc-card doc-card--<%= doc.categoryKey %>">
+                    <div class="doc-card-head">
+                        <span class="doc-icon" aria-hidden="true">
+                            <% if (doc.icon === 'book') { %>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h5v17H7a2.5 2.5 0 0 0-2.5 2V5.5Z"/>
+                                <path d="M19.5 5.5A2.5 2.5 0 0 0 17 3h-5v17h5a2.5 2.5 0 0 1 2.5 2V5.5Z"/>
+                            </svg>
+                            <% } else if (doc.icon === 'training') { %>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m3 9.2 9-4.7 9 4.7-9 4.7-9-4.7Z"/>
+                                <path d="M7 11.4v4.3c1.3 1.4 3 2.1 5 2.1s3.7-.7 5-2.1v-4.3"/>
+                                <path d="M21 9.2v5.3"/>
+                            </svg>
+                            <% } else { %>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 20V11.5M10 20V4.5M16 20v-6.2M22 20H2"/>
+                            </svg>
+                            <% } %>
+                        </span>
+                        <span class="badge"><%= doc.category %></span>
+                    </div>
+
+                    <h3 class="doc-title"><%= doc.title %></h3>
+                    <p class="doc-summary"><%= doc.summary %></p>
+                    <p class="doc-file" title="文件名">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M7 3.5h7.2L18.5 7.8V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5Z"/>
+                            <path d="M14 3.8V8h4.2"/>
+                        </svg>
+                        <span><%= doc.filename %></span>
+                    </p>
+
+                    <dl class="doc-meta">
+                        <div><dt>版本</dt><dd><%= doc.version %></dd></div>
+                        <div><dt>更新日期</dt><dd><%= doc.updatedAt %></dd></div>
+                        <div><dt>文件大小</dt><dd><%= doc.sizeLabel %></dd></div>
+                    </dl>
+
+                    <a class="download-btn" href="<%= doc.downloadUrl %>" aria-label="下载 <%= doc.title %>">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 4v11"/>
+                            <path d="m7.5 11 4.5 4.5 4.5-4.5"/>
+                            <path d="M5 20h14"/>
+                        </svg>
+                        <span>下载文件</span>
+                        <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"/>
+                            <path d="m13 6 6 6-6 6"/>
+                        </svg>
+                    </a>
+                </article>
+                <% }); %>
+            </div>
+
+            <div class="library-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 11v5"/>
+                    <path d="M12 7.6h.01"/>
+                </svg>
+                <p>资料由文档管理员统一维护。如发现内容有误或需要补充，请在团队协作群中联系文档管理员。</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <span>© 2026 DocHub · 内部文档中心</span>
+        <span class="footer-note">仅供团队成员查阅与下载</span>
+    </div>
+</footer>
+</body>
+</html>

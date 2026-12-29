@@ -1,0 +1,46 @@
+=== idor-java-spring smoke test | base=http://127.0.0.1:18007 ===
+[INFO] expected flag check: enabled
+[PASS] healthz returns 200 UP with embedded H2 available | HTTP 200 {"status":"UP","db":"UP"}
+[PASS] healthz leaks neither a flag pattern nor the expected flag | HTTP 200 bytes=25
+[PASS] home is the light cloud order center login page with demo account | HTTP 200 bytes=6712
+[PASS] login page hides challenge hints, target identifiers and flag material | no hint/implementation words, bob, 1003, or flag in HTML
+[PASS] style.css loads and contains the light blue card layout | HTTP 200 bytes=32439
+[PASS] app.js loads and contains session-aware order and detail logic | HTTP 200 bytes=21347
+[PASS] favicon asset is reachable and valid SVG | HTTP 200 bytes=598
+[PASS] unauthenticated GET /api/orders is rejected with 401 JSON | HTTP 401 {"error":"未登录或会话已过期"}
+[PASS] unauthenticated GET /api/orders/1003 is rejected with 401 and no order data | HTTP 401 {"error":"未登录或会话已过期"}
+[PASS] unauthenticated GET /orders redirects to login and never renders orders | HTTP 302 location=/?error=login_required
+[PASS] unauthenticated GET /api/me is rejected with 401 | HTTP 401 {"error":"未登录或会话已过期"}
+[PASS] private flag paths, raw HTML templates and framework endpoints are not exposed | /flag=404, /flag.txt=404, /app/flag=404, /orders.html=404, /login.html=404, /h2-console=404, /actuator/env=404
+[PASS] wrong password is rejected with 302 to the login error page | HTTP 302 location=/?error=1
+[PASS] failed password login does not establish an authenticated session | subsequent GET /api/orders -> HTTP 401
+[PASS] SQL-injection-style username cannot bypass form login | login HTTP 302, subsequent /api/orders HTTP 401
+[PASS] valid login redirects to /orders and issues an HttpOnly SameSite=Lax session cookie | HTTP 302 location=/orders cookie=HttpOnly,SameSite=Lax
+[PASS] demo account alice/alice123 logs in through the real form and keeps a JSESSIONID session | final HTTP 200 url=http://127.0.0.1:18007/orders cookies=JSESSIONID
+[PASS] authenticated /api/me identifies Alice with no sensitive fields | HTTP 200 id=1 username=alice displayName=林晓雨
+[PASS] authenticated /orders renders the light orders page with localized user data hooks | HTTP 200 bytes=9572
+[PASS] orders page hides challenge hints, target identifiers and flag material | no hint/implementation words, bob, 1003, or flag in orders HTML
+[PASS] GET /api/orders returns only Alice's two seeded orders | HTTP 200 count=2 ids=[1001, 1002]
+[PASS] order list omits private remark fields and contains no flag | all rows have no remark/note key; no flag pattern in response
+[PASS] Alice can open her own order detail (normal read-only business flow) | HTTP 200 id=1001 orderNo=YD-2026-1001
+[PASS] IDOR: Alice's authenticated session reads Bob's order 1003 via the detail API | HTTP 200 id=1003 orderNo=YD-2026-1003 customer=周明远
+[PASS] IDOR response exposes the runtime flag inside Bob's private remark | extracted=flag{dev_idor_java_spring_2026}
+[PASS] flag extracted via IDOR equals the injected expected flag | expected=flag{dev_idor_java_spring_2026} extracted=flag{dev_idor_java_spring_2026}
+[PASS] Alice can also enumerate Bob's other order 1004, which carries no flag | HTTP 200 id=1004 orderNo=YD-2026-1004
+[PASS] non-numeric order id is rejected with 400 JSON and no data leak | HTTP 400 {"error":"订单编号格式不正确"}
+[PASS] unknown order id is rejected with 404 JSON and no data leak | HTTP 404 {"error":"订单不存在"}
+[PASS] /verify rejects a wrong flag with exactly {passed:false} | HTTP 200 {"passed":false}
+[PASS] /verify treats missing, empty and whitespace-only flag values as not passed | missing={"passed":false} empty/blank={"passed":false},{"passed":false}
+[PASS] /verify treats numeric, boolean, null, array and object flag values as not passed | responses={"passed":false},{"passed":false},{"passed":false},{"passed":false},{"passed":false}
+[PASS] /verify treats malformed JSON and a missing request body as not passed | malformed HTTP 200 {"passed":false}; missing-body HTTP 200 {"passed":false}
+[PASS] /verify accepts the flag extracted via IDOR, returns only a boolean and never echoes it | HTTP 200 {"passed":true}
+[PASS] GET /verify is not a flag oracle (405) and contains no flag material | HTTP 405
+[PASS] healthz remains UP after the IDOR exploit and /verify checks | HTTP 200 {"status":"UP","db":"UP"}
+[PASS] main order flow still works after exploitation (list + own detail) | list HTTP 200 ids=[1001, 1002]; own detail HTTP 200
+[PASS] public pages, static assets, health, order list/own detail and error responses expose no flag | checked 19 surfaces and 7 private paths; no flag pattern/substring
+[PASS] the expected injected flag is absent from all public surfaces | checked 19 public surfaces
+[PASS] POST /logout destroys the session and redirects to the logged-out notice | HTTP 302 location=/?error=loggedout
+[PASS] old JSESSIONID can no longer access the order API after logout | HTTP 401 {"error":"未登录或会话已过期"}
+[PASS] old JSESSIONID can no longer access the orders page after logout | HTTP 302 location=/?error=login_required
+[PASS] logout and post-logout error responses also contain no flag material | checked 3 post-logout surfaces
+=== RESULT: 43/43 checks passed, 0 failed ===

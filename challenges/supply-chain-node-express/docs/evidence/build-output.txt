@@ -1,0 +1,82 @@
+ Image cns-range/supply-chain-node-express:latest Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 695B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.40kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:20-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 241B done
+#4 DONE 0.0s
+
+#5 [ 1/13] FROM docker.io/library/node:20-bookworm-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0
+#5 resolve docker.io/library/node:20-bookworm-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0 0.0s done
+#5 CACHED
+
+#6 [internal] load build context
+#6 transferring context: 551B done
+#6 DONE 0.0s
+
+#7 [ 2/13] RUN set -eu;     groupadd --system --gid 10001 reports;     useradd --system --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin reports
+#7 0.416 useradd warning: reports's uid 10001 is greater than SYS_UID_MAX 999
+#7 DONE 0.5s
+
+#8 [ 3/13] WORKDIR /app
+#8 DONE 0.1s
+
+#9 [ 4/13] RUN set -eu;     npm config set registry https://registry.npmjs.org;     npm config set fund false;     npm config set audit false
+#9 DONE 0.8s
+
+#10 [ 5/13] COPY src/package.json src/package-lock.json ./
+#10 DONE 0.1s
+
+#11 [ 6/13] RUN set -eu;     npm ci --omit=dev --ignore-scripts --no-audit --no-fund;     npm cache clean --force;     node -e "const lock=require('./package-lock.json'); const v=lock.packages['node_modules/vm2'].version; if (v !== '3.9.19') { console.error('unexpected vm2 version: ' + v); process.exit(1); } console.log('locked vm2 version:', v);"
+#11 1.380 npm warn deprecated vm2@3.9.19: The library contains critical security issues and should not be used for production! The maintenance of the project has been discontinued. Consider migrating your code to isolated-vm.
+#11 1.829
+#11 1.829 added 79 packages in 1s
+#11 1.921 npm warn using --force Recommended protections disabled.
+#11 2.112 locked vm2 version: 3.9.19
+#11 DONE 2.1s
+
+#12 [ 7/13] COPY src/server.js src/healthcheck.js ./
+#12 DONE 0.1s
+
+#13 [ 8/13] COPY src/lib ./lib
+#13 DONE 0.1s
+
+#14 [ 9/13] COPY src/public ./public
+#14 DONE 0.1s
+
+#15 [10/13] COPY src/views ./views
+#15 DONE 0.1s
+
+#16 [11/13] COPY docker/entrypoint.sh /app/entrypoint.sh
+#16 DONE 0.1s
+
+#17 [12/13] COPY flag.txt /app/flag.txt
+#17 DONE 0.1s
+
+#18 [13/13] RUN set -eu;     chmod 0755 /app/entrypoint.sh;     chmod 0644 /app/flag.txt;     touch /app/flag;     chown -R 10001:10001 /app;     chmod 0600 /app/flag
+#18 DONE 4.1s
+
+#19 exporting to image
+#19 exporting layers
+#19 exporting layers 1.5s done
+#19 exporting manifest sha256:feaa65f9e7c0a96baa05de8659595942c18308be272d987c806a5154b8fbe7a5 0.0s done
+#19 exporting config sha256:d32e7a51ac0b7f7d370f2ea05f199661ffa25265fe266de5ce934950c9075b06 0.0s done
+#19 exporting attestation manifest sha256:f088a8538c5afa0e351977eb5610702d6d60a04e16eb83ceabc2490d6bd92108
+#19 exporting attestation manifest sha256:f088a8538c5afa0e351977eb5610702d6d60a04e16eb83ceabc2490d6bd92108 0.0s done
+#19 exporting manifest list sha256:df81462b5dbfa66bed56e2f3a0a71981ac4f288c136028b175bff77b6e7424fd 0.0s done
+#19 naming to docker.io/cns-range/supply-chain-node-express:latest done
+#19 unpacking to docker.io/cns-range/supply-chain-node-express:latest
+#19 unpacking to docker.io/cns-range/supply-chain-node-express:latest 0.6s done
+#19 DONE 2.3s
+
+#20 resolving provenance for metadata file
+#20 DONE 0.0s
+ Image cns-range/supply-chain-node-express:latest Built

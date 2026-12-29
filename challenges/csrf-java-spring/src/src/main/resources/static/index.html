@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>反馈中心 · NoticeHub</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="/">
+            <span class="brand-mark">NH</span>
+            <span class="brand-copy"><strong>NoticeHub</strong><small>反馈中心</small></span>
+        </a>
+        <span class="topbar-tag">内容反馈与公告</span>
+    </div>
+</header>
+
+<main class="container page">
+    <section class="page-head">
+        <div>
+            <p class="eyebrow">FEEDBACK &amp; NOTICE</p>
+            <h1>反馈中心</h1>
+            <p class="lead">提交您对产品的建议或问题，审核工作台会自动查看富文本内容；已发布的通知会在本页公开展示。</p>
+        </div>
+    </section>
+
+    <div class="layout-grid">
+        <section class="card form-card" aria-labelledby="formTitle">
+            <div class="card-head">
+                <div>
+                    <h2 id="formTitle">提交反馈</h2>
+                    <p>请尽量描述具体场景，便于我们复现和处理。</p>
+                </div>
+                <span class="step-chip">01</span>
+            </div>
+
+            <form id="feedbackForm" autocomplete="off">
+                <div class="field">
+                    <label for="title">反馈主题</label>
+                    <input id="title" name="title" type="text" maxlength="80" required placeholder="例如：建议增加报表批量导出功能">
+                </div>
+                <div class="field">
+                    <div class="label-row">
+                        <label for="content">反馈正文</label>
+                        <span>支持 HTML 富文本</span>
+                    </div>
+                    <textarea id="content" name="content" rows="12" maxlength="20000" required spellcheck="false"
+                              placeholder="<p>写下您的反馈内容……</p>"></textarea>
+                </div>
+                <div class="form-actions">
+                    <span class="form-note">提交后将自动进入审核队列</span>
+                    <div class="button-row">
+                        <button type="button" class="btn btn-ghost" id="resetButton">清空</button>
+                        <button type="submit" class="btn btn-primary" id="submitButton">提交反馈</button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="formMessage" class="form-message" role="status" aria-live="polite" hidden></div>
+        </section>
+
+        <aside class="side-column">
+            <section class="card status-card" aria-labelledby="statusTitle">
+                <div class="card-head compact">
+                    <div>
+                        <h2 id="statusTitle">处理进度</h2>
+                        <p>管理员审核工作台会按提交顺序自动预览。</p>
+                    </div>
+                    <span class="step-chip">02</span>
+                </div>
+                <div id="emptyStatus" class="empty-state">
+                    <span class="empty-dot"></span>
+                    <p>尚未提交反馈</p>
+                </div>
+                <div id="statusPanel" class="status-panel" hidden>
+                    <div class="status-line">
+                        <span>反馈编号</span>
+                        <code id="submissionId">—</code>
+                    </div>
+                    <div class="status-line">
+                        <span>当前状态</span>
+                        <span id="statusBadge" class="status-badge pending">排队中</span>
+                    </div>
+                    <p id="statusDetail" class="status-detail">已进入审核队列，请稍候。</p>
+                </div>
+            </section>
+
+            <section class="card notice-card" aria-labelledby="noticeTitle">
+                <div class="notice-head">
+                    <div>
+                        <h2 id="noticeTitle">公开公告</h2>
+                        <p id="noticeMeta">公告标题将在管理员处理反馈后更新</p>
+                    </div>
+                    <button type="button" id="refreshNotice" class="text-button">刷新</button>
+                </div>
+                <div id="noticeBody" class="notice-body">
+                    <p class="notice-empty">管理员尚未公开新的公告信息。</p>
+                </div>
+            </section>
+        </aside>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <span>NoticeHub · 内部反馈与公告服务</span>
+        <span>请勿在反馈中填写密码或个人敏感信息</span>
+    </div>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

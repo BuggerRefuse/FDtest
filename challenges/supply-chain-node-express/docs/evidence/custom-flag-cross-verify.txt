@@ -1,0 +1,8 @@
+=== custom FLAG cross-verification (A/B) ===
+instance_A=http://127.0.0.1:18011 expected=dev flag
+instance_B=http://127.0.0.1:18021 expected=flag{custom_supply_chain_instance_b_7c4e2a91}
+
+[PASS] A (cns-supply-chain, dev FLAG) accepts dev flag | HTTP 200 {"passed":true}
+[PASS] A (cns-supply-chain, dev FLAG) rejects custom flag B | HTTP 200 {"passed":false}
+[PASS] B (cns-supply-chain-custom, custom FLAG) accepts custom flag B | HTTP 200 {"passed":true}
+[PASS] B (cns-supply-chain-custom, custom FLAG) rejects dev flag | HTTP 200 {"passed":false}

@@ -1,0 +1,25 @@
+﻿===== extra robustness probes (not part of smoke_test.py count) =====
+### timestamp
+2026-12-29 21:46:46 +08:00
+
+### NUL byte in file (expect 404, no crash)
+HTTP 404 bytes=2211 type=text/html; charset=utf-8
+
+### directory . (expect 404)
+HTTP 404 bytes=2211 type=text/html; charset=utf-8
+
+### directory .. (expect 404)
+HTTP 404 bytes=2211 type=text/html; charset=utf-8
+
+### object-style parameter file[x]=y (expect 400)
+HTTP 400 bytes=2196
+
+### arbitrary file read breadth: ../../etc/passwd (uid 1000 readable; expect 200, application/octet-stream)
+HTTP 200 bytes=878 type=application/octet-stream
+
+### alternate traversal: ..%2F..%2Fapp%2Fflag (expect flag)
+flag{dev_path_traversal_node_express_2026}
+
+
+### healthz after edge probes
+{"status":"UP","app":"UP","service":"dochub"}
