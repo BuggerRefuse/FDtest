@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 · 运维资产管理系统</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --red: #dc2626;
+            --red-soft: #fef2f2;
+            --green: #059669;
+            --green-soft: #ecfdf5;
+            --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.65;
+            min-height: 100vh;
+        }
+        .site-header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .header-inner {
+            max-width: 1040px;
+            height: 58px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        }
+        .brand-text { font-weight: 700; font-size: 16px; line-height: 1.15; display: flex; flex-direction: column; }
+        .brand-text small { font-weight: 400; font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .login-wrap { display: flex; justify-content: center; padding: 64px 16px 40px; }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 34px 34px 30px;
+        }
+        .login-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 22px;
+            margin-bottom: 16px;
+        }
+        .login-card h1 { margin: 0 0 6px; font-size: 22px; color: #111827; }
+        .login-desc { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
+        .alert {
+            border-radius: 7px;
+            padding: 10px 13px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            border: 1px solid transparent;
+        }
+        .alert.bad { color: #b91c1c; background: var(--red-soft); border-color: #fecaca; }
+        .alert.ok { color: #047857; background: var(--green-soft); border-color: #a7f3d0; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin: 0 0 6px; }
+        .field { margin-bottom: 15px; }
+        input {
+            width: 100%;
+            height: 40px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            color: var(--text);
+            padding: 0 12px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        input::placeholder { color: #9ca3af; }
+        input:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        button {
+            width: 100%;
+            height: 40px;
+            margin-top: 8px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            background: var(--primary);
+            transition: background 0.15s;
+        }
+        button:hover { background: var(--primary-dark); }
+    </style>
+</head>
+<body>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/">
+            <span class="brand-mark">CNS</span>
+            <span class="brand-text">运维资产管理系统<small>Asset Management</small></span>
+        </a>
+    </div>
+</header>
+
+<main class="login-wrap">
+    <section class="login-card">
+        <div class="login-icon">&#128274;</div>
+        <h1>账号登录</h1>
+        <p class="login-desc">登录后查询运维资产台账</p>
+        <div id="alert" class="alert" hidden role="alert"></div>
+        <form action="/login" method="post" autocomplete="off">
+            <div class="field">
+                <label for="username">用户名</label>
+                <input id="username" name="username" type="text" placeholder="请输入用户名" required autofocus spellcheck="false">
+            </div>
+            <div class="field">
+                <label for="password">密码</label>
+                <input id="password" name="password" type="password" placeholder="请输入密码" required>
+            </div>
+            <button type="submit">登 录</button>
+        </form>
+    </section>
+</main>
+<script>
+    (function () {
+        var params = new URLSearchParams(window.location.search);
+        var alerts = {
+            "1": { text: "用户名或密码错误，请重试。", cls: "bad" },
+            "login_required": { text: "请先登录后再访问。", cls: "bad" },
+            "loggedout": { text: "您已退出登录。", cls: "ok" }
+        };
+        if (params.has("error")) {
+            var item = alerts[params.get("error")] || alerts["1"];
+            var box = document.getElementById("alert");
+            box.textContent = item.text;
+            box.classList.add(item.cls);
+            box.hidden = false;
+        }
+    })();
+</script>
+</body>
+</html>

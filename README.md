@@ -35,7 +35,8 @@ FDtest/
 ├── db/init.sql             MySQL 建表脚本（参考，后端自动建表）
 ├── shared/                 JSON Schema 与 API 契约
 ├── docker-compose.infra.yml  MySQL 8.4 + Redis
-└── docs/screenshots/       页面截图
+└── docs/                   设计文档与页面截图
+    └── screenshots/
 ```
 
 ## 技术栈
@@ -121,7 +122,7 @@ npm run dev
 - 审计日志：AOP 自动记录登录、注册、修改密码等操作；管理员可搜索分页
 - 个人中心：账号信息、修改密码
 - 响应式布局
-- 场景大厅：自动扫描 `challenges/*/meta.json`，展示 10 个场景占位、分类/难度/技术栈/资源、待接入/可启动状态
+- 场景大厅：自动扫描 `challenges/*/meta.json`，展示 15 个场景、分类/难度/技术栈/资源、待接入/可启动状态
 - 实例框架：申请启动、查询、释放、访问入口代理及归属校验，调度器地址由 `SCHEDULER_BASE_URL` 配置
 - Flag 提交：后端转发实例 `/verify`，记录尝试次数与首次通关时间，Flag 不落日志、不返回前端
 - 我的进度：展示全部场景的未开始/尝试中/已通关状态
@@ -129,7 +130,7 @@ npm run dev
 ## 漏洞场景接入
 
 - `challenges/<id>/` 每个场景只需提供 `meta.json`、`docker-compose.yml`、`Dockerfile`、`src/`、`flag.txt`。
-- 10 个场景目录已按调度需求文档预置 `meta.json`；目前没有 `docker-compose.yml`/`Dockerfile`，因此平台显示“待接入”，启动会被后端拒绝。
+- 15 个场景目录已预置 `meta.json`；SQL 注入、XSS、文件上传、SSRF、命令注入、不安全反序列化（场景 #1–#6）已交付完整应用、Docker 构建与 `/verify`，其余 9 个暂为占位。
 - 补齐 `docker-compose.yml` 和 `Dockerfile` 后无需改 Java 代码，场景自动变为“可启动”。
 - 应用必须读取环境变量 `FLAG` 作为实例 flag，并实现 `POST /verify`：请求 `{"flag":"..."}`，响应 `{"passed":true|false}`。
 - 调度器需实现 `/instances` 四接口与 `/instance/{id}/**` 代理；Web 后端提交 Flag 时通过调度器内部代理调用 `/instance/{id}/verify`。
@@ -142,4 +143,3 @@ npm run dev
 - 网关与后端的默认 CORS 允许来源均包含 `http://localhost:8088`（网关统一入口）及 `http://localhost:5173`（前端开发地址）。
 - 网关鉴权仅作用于 `/api/**`、`/agent/**`、`/algo/**`、`/scheduler/**`、`/instance/**`；页面与静态资源免鉴权，登录接口、注册、平台状态在白名单中。
 - `/instance/**` 支持 Bearer Token 或 `/instance` 路径下的 `FD_SESSION` HttpOnly Cookie；后端点击“进入靶场”时下发 5 分钟有效期的 Cookie，避免把 JWT 放在浏览器地址栏。
-

@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="{{ defaults.theme }}" data-density="{{ defaults.density }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>偏好设置 · 栖木工作台</title>
+  <style>
+    :root {
+      --bg: #f2f5fb;
+      --bg-glow: #e6edfc;
+      --surface: #ffffff;
+      --surface-soft: #f7f9fd;
+      --text: #1c2434;
+      --text-soft: #465164;
+      --muted: #7a8598;
+      --line: #e3e9f2;
+      --accent: #3559d6;
+      --accent-strong: #2746b8;
+      --accent-soft: #edf2ff;
+      --ok: #16794c;
+      --err: #b23c3c;
+      --warn: #8f650d;
+      --shadow: 0 18px 45px rgba(33, 51, 94, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --page-pad: 28px;
+      --card-pad: 28px;
+      --control-height: 44px;
+      --font-size: 15px;
+    }
+
+    html[data-theme="warm"] {
+      --bg: #f8f3eb;
+      --bg-glow: #f3e8d8;
+      --surface-soft: #fcf8f2;
+      --text: #2c2419;
+      --text-soft: #58493a;
+      --muted: #8a7b69;
+      --line: #eee3d4;
+      --accent: #a65e2f;
+      --accent-strong: #864a22;
+      --accent-soft: #faeee2;
+    }
+
+    html[data-theme="mint"] {
+      --bg: #eff7f3;
+      --bg-glow: #dff1e8;
+      --surface-soft: #f5fbf8;
+      --text: #1b2a26;
+      --text-soft: #405850;
+      --muted: #718a80;
+      --line: #dcebe3;
+      --accent: #1e8068;
+      --accent-strong: #166853;
+      --accent-soft: #e3f4ed;
+    }
+
+    html[data-density="compact"] {
+      --page-pad: 20px;
+      --card-pad: 20px;
+      --control-height: 38px;
+      --font-size: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.6;
+      color: var(--text);
+      background:
+        radial-gradient(1100px 420px at 12% -12%, var(--bg-glow), transparent 68%),
+        var(--bg);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.84);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: 1120px;
+      height: 64px;
+      margin: 0 auto;
+      padding: 0 var(--page-pad);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      box-shadow: 0 6px 14px rgba(33, 51, 94, 0.18);
+    }
+
+    .topbar-note {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr);
+      align-items: start;
+      gap: 24px;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px var(--page-pad) 44px;
+    }
+
+    .profile-card {
+      position: sticky;
+      top: 88px;
+      padding: 26px 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .avatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      margin-bottom: 14px;
+      border-radius: 18px;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      box-shadow: 0 10px 20px rgba(33, 51, 94, 0.18);
+    }
+
+    .profile-heading h2 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: 0.01em;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-heading p {
+      margin: 2px 0 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .profile-meta {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .meta-label {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .meta-value {
+      color: var(--text-soft);
+      font-size: 13px;
+    }
+
+    .tip-box {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .content {
+      display: grid;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 4px 4px 2px;
+    }
+
+    .page-heading h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: -0.01em;
+    }
+
+    .page-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .card {
+      padding: var(--card-pad);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .card-desc {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+      margin-bottom: 18px;
+    }
+
+    .field > label,
+    .field-label {
+      color: var(--text-soft);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .field-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input[type="text"],
+    select {
+      height: var(--control-height);
+      padding: 0 12px;
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    textarea {
+      min-height: 108px;
+      padding: 12px 13px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+      color: #a3adbc;
+    }
+
+    .code-area {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      word-break: break-all;
+    }
+
+    #export-output {
+      background: #fbfcff;
+    }
+
+    html[data-theme="warm"] #export-output {
+      background: #fdfaf5;
+    }
+
+    html[data-theme="mint"] #export-output {
+      background: #f8fcfa;
+    }
+
+    .choice-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .choice {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .choice input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    .choice span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 74px;
+      padding: 9px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-soft);
+      font-size: 13.5px;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .choice input:checked + span {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .choice input:focus-visible + span {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      cursor: pointer;
+    }
+
+    .switch-row input {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .switch-text {
+      display: grid;
+      gap: 2px;
+    }
+
+    .switch-title {
+      color: var(--text-soft);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .switch-note {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      height: 40px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease,
+        color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(33, 51, 94, 0.16);
+    }
+
+    .primary:hover:not(:disabled) {
+      background: var(--accent-strong);
+    }
+
+    .ghost {
+      border-color: var(--line);
+      background: var(--surface);
+      color: var(--text-soft);
+    }
+
+    .ghost:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    .status {
+      min-height: 18px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .status.ok {
+      color: var(--ok);
+    }
+
+    .status.error {
+      color: var(--err);
+    }
+
+    .status.warn {
+      color: var(--warn);
+    }
+
+    .divider {
+      margin: 22px 0;
+      border: none;
+      border-top: 1px dashed var(--line);
+    }
+
+    .result-panel {
+      margin-top: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+    }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .result-type {
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-weight: 500;
+    }
+
+    .result-panel pre {
+      max-height: 280px;
+      margin: 0;
+      padding: 14px;
+      overflow: auto;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer {
+      padding: 0 16px 28px;
+      color: var(--muted);
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+        padding-top: 22px;
+      }
+
+      .profile-card {
+        position: static;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        column-gap: 16px;
+        padding: 20px;
+      }
+
+      .avatar {
+        grid-row: 1;
+        margin-bottom: 0;
+      }
+
+      .profile-heading {
+        grid-row: 1;
+      }
+
+      .profile-meta,
+      .tip-box {
+        grid-column: 1 / -1;
+      }
+
+      .profile-meta {
+        margin-top: 16px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        height: 58px;
+      }
+
+      .topbar-note {
+        display: none;
+      }
+
+      .shell {
+        gap: 18px;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .page-heading {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .page-heading h1 {
+        font-size: 23px;
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .card {
+        padding: 20px;
+        border-radius: 16px;
+      }
+
+      .actions button {
+        flex: 1 1 auto;
+      }
+
+      .status {
+        flex-basis: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">栖</span>
+        <span>栖木工作台</span>
+      </a>
+      <span class="topbar-note">个人工作区 · 偏好设置</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="profile-card" aria-label="当前工作区">
+      <div class="avatar" id="avatar" aria-hidden="true">{{ defaults.display_name|slice:":1" }}</div>
+      <div class="profile-heading">
+        <h2 id="profile-name">{{ defaults.display_name }}</h2>
+        <p class="muted">个人工作区</p>
+      </div>
+      <div class="profile-meta">
+        <div class="meta-item">
+          <span class="meta-label">当前配置</span>
+          <span class="meta-value">保存在当前浏览器</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">迁移方式</span>
+          <span class="meta-value">导出串 · 粘贴导入</span>
+        </div>
+      </div>
+      <div class="tip-box">
+        换一台设备？先在当前设备生成导出串，再在新设备导入，即可恢复相同的偏好设置。
+      </div>
+    </aside>
+
+    <div class="content">
+      <div class="page-heading">
+        <div>
+          <h1>偏好设置</h1>
+          <p>调整外观、语言和默认打开方式，让工作台更贴合你的使用习惯。</p>
+        </div>
+        <span class="pill">本地工作区</span>
+      </div>
+
+      <form class="card" id="preferences-form" autocomplete="off">
+        <h2 class="card-title">外观与内容</h2>
+        <p class="card-desc">这些设置会立即应用到此页面，并保存在当前浏览器中。</p>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="display_name">显示名称</label>
+            <input type="text" id="display_name" name="display_name" maxlength="40"
+                   value="{{ defaults.display_name }}" placeholder="输入你的显示名称">
+          </div>
+          <div class="field">
+            <label for="start_page">启动页</label>
+            <select id="start_page" name="start_page">
+              {% for item in options.start_pages %}
+              <option value="{{ item.value }}"{% if item.value == defaults.start_page %} selected{% endif %}>{{ item.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="theme-label">界面主题</span>
+          <div class="choice-grid" role="radiogroup" aria-labelledby="theme-label">
+            {% for item in options.themes %}
+            <label class="choice">
+              <input type="radio" name="theme" value="{{ item.value }}"{% if item.value == defaults.theme %} checked{% endif %}>
+              <span>{{ item.label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="language">内容语言</label>
+            <select id="language" name="language">
+              {% for item in options.languages %}
+              <option value="{{ item.value }}"{% if item.value == defaults.language %} selected{% endif %}>{{ item.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="density">界面密度</label>
+            <select id="density" name="density">
+              {% for item in options.densities %}
+              <option value="{{ item.value }}"{% if item.value == defaults.density %} selected{% endif %}>{{ item.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <label class="switch-row" for="sidebar">
+          <input type="checkbox" id="sidebar" name="sidebar"{% if defaults.sidebar %} checked{% endif %}>
+          <span class="switch-text">
+            <span class="switch-title">显示侧边导航</span>
+            <span class="switch-note">在主要工作区保留左侧导航栏，方便快速切换模块。</span>
+          </span>
+        </label>
+
+        <div class="actions">
+          <button type="button" class="primary" id="apply-btn">应用更改</button>
+          <button type="button" class="ghost" id="reset-btn">恢复默认</button>
+          <span class="status" id="apply-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <section class="card" aria-labelledby="migration-title">
+        <h2 class="card-title" id="migration-title">配置迁移</h2>
+        <p class="card-desc">
+          把当前偏好打包成一段导出串，保存下来；在另一台设备粘贴导入，即可恢复相同的设置。
+        </p>
+
+        <div class="field">
+          <label for="export-output">我的导出串</label>
+          <textarea id="export-output" class="code-area" rows="4" readonly
+                    placeholder="点击“生成导出串”后，结果会显示在这里"></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="export-btn">生成导出串</button>
+          <button type="button" class="ghost" id="copy-btn">复制</button>
+          <span class="status" id="export-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <hr class="divider">
+
+        <div class="field">
+          <label for="import-input">导入已有配置</label>
+          <textarea id="import-input" class="code-area" rows="4" spellcheck="false"
+                    placeholder="在这里粘贴从其他设备保存的导出串"></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="import-btn">导入并恢复</button>
+          <span class="status" id="import-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="result-panel hidden" id="import-result">
+          <div class="result-head">
+            <span>还原结果</span>
+            <span class="result-type" id="import-result-type"></span>
+          </div>
+          <pre id="import-result-body"></pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">栖木工作台 · 偏好设置</footer>
+
+  {{ defaults|json_script:"workbench-defaults" }}
+  {{ options|json_script:"workbench-options" }}
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "qimu.workbench.preferences.v1";
+      var DEFAULTS = JSON.parse(document.getElementById("workbench-defaults").textContent);
+      var OPTIONS = JSON.parse(document.getElementById("workbench-options").textContent);
+      var form = document.getElementById("preferences-form");
+      var exportOutput = document.getElementById("export-output");
+      var importInput = document.getElementById("import-input");
+      var importResult = document.getElementById("import-result");
+      var importResultType = document.getElementById("import-result-type");
+      var importResultBody = document.getElementById("import-result-body");
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function setStatus(id, message, kind) {
+        var element = byId(id);
+        element.textContent = message;
+        element.className = "status" + (kind ? " " + kind : "");
+      }
+
+      function optionValues(key) {
+        return (OPTIONS[key] || []).map(function (item) {
+          return item.value;
+        });
+      }
+
+      function normalizePreferences(value) {
+        if (!value || typeof value !== "object" || Array.isArray(value)) {
+          return null;
+        }
+        var name = typeof value.display_name === "string" ? value.display_name.trim() : "";
+        if (name.length < 1 || name.length > 40) {
+          return null;
+        }
+        var stringFields = [
+          ["theme", "themes"],
+          ["language", "languages"],
+          ["density", "densities"],
+          ["start_page", "start_pages"]
+        ];
+        for (var index = 0; index < stringFields.length; index++) {
+          var field = stringFields[index][0];
+          var allowed = optionValues(stringFields[index][1]);
+          if (typeof value[field] !== "string" || allowed.indexOf(value[field]) === -1) {
+            return null;
+          }
+        }
+        if (typeof value.sidebar !== "boolean") {
+          return null;
+        }
+        return {
+          display_name: name,
+          theme: value.theme,
+          language: value.language,
+          density: value.density,
+          sidebar: value.sidebar,
+          start_page: value.start_page
+        };
+      }
+
+      function readForm() {
+        var themeInput = form.querySelector('input[name="theme"]:checked');
+        return {
+          display_name: byId("display_name").value.trim(),
+          theme: themeInput ? themeInput.value : "",
+          language: byId("language").value,
+          density: byId("density").value,
+          sidebar: byId("sidebar").checked,
+          start_page: byId("start_page").value
+        };
+      }
+
+      function paint(preferences) {
+        document.documentElement.setAttribute("data-theme", preferences.theme);
+        document.documentElement.setAttribute("data-density", preferences.density);
+        byId("profile-name").textContent = preferences.display_name;
+        byId("avatar").textContent = Array.from(preferences.display_name)[0] || "友";
+      }
+
+      function applyPreferences(preferences) {
+        byId("display_name").value = preferences.display_name;
+        var themeInputs = form.querySelectorAll('input[name="theme"]');
+        for (var index = 0; index < themeInputs.length; index++) {
+          themeInputs[index].checked = themeInputs[index].value === preferences.theme;
+        }
+        byId("language").value = preferences.language;
+        byId("density").value = preferences.density;
+        byId("sidebar").checked = preferences.sidebar;
+        byId("start_page").value = preferences.start_page;
+        paint(preferences);
+      }
+
+      function persist(preferences) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+        } catch (error) {
+          /* Storage can be unavailable; the page still works without it. */
+        }
+      }
+
+      function restoreFromStorage() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return null;
+          }
+          return normalizePreferences(JSON.parse(raw));
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function showResult(data) {
+        importResult.classList.remove("hidden");
+        importResultType.textContent = data.resultType || typeof data.result;
+        if (typeof data.result === "string") {
+          importResultBody.textContent = data.result;
+        } else {
+          importResultBody.textContent = JSON.stringify(data.result, null, 2);
+        }
+      }
+
+      async function postJson(url, payload) {
+        var response;
+        try {
+          response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload),
+            credentials: "same-origin"
+          });
+        } catch (error) {
+          throw new Error("无法连接到服务，请稍后重试。");
+        }
+        var data = null;
+        try {
+          data = await response.json();
+        } catch (error) {
+          data = null;
+        }
+        if (!response.ok || !data || data.ok !== true) {
+          var message = data && typeof data.error === "string"
+            ? data.error
+            : "操作未成功，请稍后重试。";
+          throw new Error(message);
+        }
+        return data;
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+      });
+
+      byId("apply-btn").addEventListener("click", function () {
+        var preferences = normalizePreferences(readForm());
+        if (!preferences) {
+          setStatus("apply-status", "请检查显示名称、主题、语言等配置项。", "error");
+          return;
+        }
+        applyPreferences(preferences);
+        persist(preferences);
+        setStatus("apply-status", "已应用到当前页面，并保存在此浏览器。", "ok");
+      });
+
+      byId("reset-btn").addEventListener("click", function () {
+        applyPreferences(DEFAULTS);
+        persist(DEFAULTS);
+        setStatus("apply-status", "已恢复为默认偏好。", "ok");
+      });
+
+      byId("export-btn").addEventListener("click", async function () {
+        var button = byId("export-btn");
+        setStatus("export-status", "", "");
+        var preferences = normalizePreferences(readForm());
+        if (!preferences) {
+          setStatus("export-status", "请先检查当前配置项，再生成导出串。", "error");
+          return;
+        }
+        button.disabled = true;
+        try {
+          var data = await postJson("/api/preferences/export", { preferences: preferences });
+          exportOutput.value = data.export;
+          applyPreferences(preferences);
+          persist(preferences);
+          setStatus("export-status", "导出串已生成。", "ok");
+        } catch (error) {
+          setStatus("export-status", error.message || "生成失败，请稍后重试。", "error");
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      byId("copy-btn").addEventListener("click", async function () {
+        var text = exportOutput.value;
+        if (!text) {
+          setStatus("export-status", "请先生成导出串。", "error");
+          return;
+        }
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            setStatus("export-status", "已复制到剪贴板。", "ok");
+          } else {
+            exportOutput.focus();
+            exportOutput.select();
+            var copied = document.execCommand && document.execCommand("copy");
+            setStatus(
+              "export-status",
+              copied ? "已复制到剪贴板。" : "已选中导出串，请手动复制。",
+              copied ? "ok" : "warn"
+            );
+          }
+        } catch (error) {
+          exportOutput.focus();
+          exportOutput.select();
+          setStatus("export-status", "已选中导出串，请手动复制。", "warn");
+        }
+      });
+
+      byId("import-btn").addEventListener("click", async function () {
+        var button = byId("import-btn");
+        var text = importInput.value.trim();
+        setStatus("import-status", "", "");
+        if (!text) {
+          setStatus("import-status", "请先粘贴要导入的导出串。", "error");
+          return;
+        }
+        button.disabled = true;
+        try {
+          var data = await postJson("/api/preferences/import", { export: text });
+          showResult(data);
+          var restored = normalizePreferences(data.result);
+          if (restored) {
+            applyPreferences(restored);
+            persist(restored);
+            setStatus("import-status", "配置已恢复并应用到当前页面。", "ok");
+          } else {
+            setStatus("import-status", "内容已还原，但不是当前可识别的偏好格式，未自动应用。", "warn");
+          }
+        } catch (error) {
+          importResult.classList.add("hidden");
+          setStatus("import-status", error.message || "导入失败，请稍后重试。", "error");
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      var saved = restoreFromStorage();
+      if (saved) {
+        applyPreferences(saved);
+      } else {
+        paint(normalizePreferences(readForm()) || DEFAULTS);
+      }
+    })();
+  </script>
+</body>
+</html>

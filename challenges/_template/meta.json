@@ -2,7 +2,7 @@
   "id": "replace-with-scenario-id",
   "name": "场景名称",
   "category": "漏洞分类",
-  "owasp": "A03:2021",
+  "owasp": "A05:2025",
   "techStack": {
     "language": "Java",
     "framework": "Spring Boot",

@@ -1,0 +1,6 @@
+ Network cns-cmdi-custom_default Creating
+ Network cns-cmdi-custom_default Created
+ Container cns-cmdi-custom-app-1 Creating
+ Container cns-cmdi-custom-app-1 Created
+ Container cns-cmdi-custom-app-1 Starting
+ Container cns-cmdi-custom-app-1 Started

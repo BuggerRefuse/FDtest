@@ -1,0 +1,48 @@
+﻿=== runtime inspection (2026-12-29, final image, project cns-cmdi, host port 18005) ===
+Name=/cns-cmdi-app-1 Image=cns-range/cmdi-go-gin:latest ImageID=sha256:ddf19c4bff15f4f51c23f9ea58cff3d562945e63197965675f55a86bd5eeab64 User=10001:10001 Memory=134217728 NanoCpus=1000000000 PidsLimit=128 CapDrop=["ALL"] SecurityOpt=["no-new-privileges:true"] Sysctls={"net.ipv4.ping_group_range":"0 2147483647"} RestartPolicy=no Health=healthy
+=== process 1 identity/capabilities ===
+Name:	netops
+Uid:	10001	10001	10001	10001
+Gid:	10001	10001	10001	10001
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+=== getcap /usr/bin/ping (empty means no file capability) ===
+getcap exit=0 output=
+=== ping_group_range ===
+0	2147483647
+=== /flag file metadata (value not printed) ===
+netops netops 600 /flag 27 bytes
+root root 644 /app/flag.txt 27 bytes
+=== package versions ===
+ping from iputils 20221126
+libcap: yes, IDN: yes, NLS: no, error.h: yes, getrandom(): yes, __fpending(): yes
+iputils-ping	3:20221126-1+deb12u1
+libcap2-bin	1:2.66-4+deb12u3+b1
+=== docker stats ===
+name=cns-cmdi-app-1 mem=4.59MiB / 128MiB memPerc=3.59% pids=8 cpu=0.00%
+=== cgroup memory.peak / memory.events ===
+memory.peak=11505664
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+=== startup logs (flag value must not appear) ===
+app-1  | [entrypoint] instance flag loaded into /flag (value hidden).
+app-1  | [entrypoint] starting NetOps connectivity diagnostics on 0.0.0.0:8080 ...
+app-1  | 2026/12/29 21:11:14 NetOps connectivity diagnostics listening on :8080 (release mode)
+app-1  | [entrypoint] instance flag loaded into /flag (value hidden).
+app-1  | [entrypoint] starting NetOps connectivity diagnostics on 0.0.0.0:8080 ...
+app-1  | 2026/12/29 21:12:13 NetOps connectivity diagnostics listening on :8080 (release mode)
+logs_contain_flag_literal=False
+=== recent request log tail ===
+app-1  | [GIN] 2026/12/29 - 21:12:22 | 200 | 134.351µs |      172.28.0.1 | POST     "/verify"
+app-1  | [GIN] 2026/12/29 - 21:12:23 | 200 |       1s |      172.28.0.1 | POST     "/api/diagnose"
+app-1  | [GIN] 2026/12/29 - 21:12:24 | 200 |    1.03s |      172.28.0.1 | POST     "/api/diagnose"
+app-1  | [GIN] 2026/12/29 - 21:12:24 | 404 |  2.403µs |      172.28.0.1 | GET      "/flag"
+app-1  | [GIN] 2026/12/29 - 21:12:24 | 404 |  2.355µs |      172.28.0.1 | GET      "/flag.txt"
+app-1  | [GIN] 2026/12/29 - 21:12:24 | 404 |  2.163µs |      172.28.0.1 | GET      "/app/flag.txt"

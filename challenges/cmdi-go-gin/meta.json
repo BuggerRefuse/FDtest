@@ -2,7 +2,7 @@
   "id": "cmdi-go-gin",
   "name": "命令注入（Go/Gin）",
   "category": "命令注入",
-  "owasp": "A03:2021",
+  "owasp": "A05:2025",
   "techStack": {
     "language": "Go",
     "framework": "Gin",

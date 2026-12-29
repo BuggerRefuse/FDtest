@@ -2,7 +2,7 @@
   "id": "ssrf-java-spring",
   "name": "SSRF（Spring Boot）",
   "category": "SSRF",
-  "owasp": "A10:2021",
+  "owasp": "A01:2025",
   "techStack": {
     "language": "Java",
     "framework": "Spring Boot",
@@ -15,6 +15,6 @@
   "flagType": "env",
   "verifyPath": "/verify",
   "difficulty": "medium",
-  "hint": "图片加载接口可以填写任意地址，尝试访问同一网络内的其他服务。",
+  "hint": "链接预览接口可以填写任意地址，尝试访问同一网络内的其他服务。",
   "timeoutMinutes": 30
 }

@@ -1,0 +1,28 @@
+﻿=== file-upload-python-django smoke test | base=http://127.0.0.1:18003 | expected_flag=<provided> ===
+[PASS] healthz returns 200 with status UP | HTTP 200 {"status": "UP", "app": "ReportDesk"}
+[PASS] health endpoint does not leak the flag | no flag value in /healthz
+[PASS] home renders Chinese ReportDesk workspace with both upload forms | HTTP 200 bytes=3008
+[PASS] workspace stylesheet is served to browsers | HTTP 200 content-type=text/css; charset="utf-8" bytes=8713
+[PASS] home contains no challenge hints, scoring or flag submission UI | only business workspace content is rendered
+[PASS] initial home page does not leak the flag | no flag value in initial HTML
+[PASS] CSV data file upload is accepted | HTTP 302 Location=/?uploaded=1#files
+[PASS] uploaded CSV is listed with its original filename | HTTP 200 csv_id=1
+[PASS] uploaded CSV is previewed in the workspace | header and data rows rendered
+[PASS] CSV preview HTML-escapes cell content | raw <script> from CSV cell is not rendered
+[PASS] upload without a file returns 400 | HTTP 400
+[PASS] Python processor upload is accepted | HTTP 302 Location=/?uploaded=1#files
+[PASS] uploaded Python processor is listed with a run action | run action=/files/2/run/
+[PASS] uploading a processor does not execute it or reveal the flag | flag absent from dashboard before run
+[PASS] uploaded files are not exposed by a static or media URL | GET /media/weekly_digest.py -> HTTP 404
+[PASS] normal report processor runs and redirects to its result | upload_ok=True run=/files/3/run/ Location=/runs/1/
+[PASS] normal processor result shows its stdout without leaking the flag | HTTP 200
+[PASS] uploaded processor can be executed from the workspace | HTTP 302 Location=/runs/2/
+[PASS] report result page renders after executing the uploaded script | HTTP 200
+[PASS] executing the uploaded processor leaks the flag via stdout | expected=flag{dev_file_upload_python_django_2026} extracted=flag{dev_file_upload_python_django_2026}
+[PASS] /verify rejects a wrong flag | HTTP 200 {"passed": false}
+[PASS] /verify treats a missing flag as not passed | HTTP 200 {"passed": false}
+[PASS] /verify treats an empty flag as not passed | HTTP 200 {"passed": false}
+[PASS] /verify accepts the flag obtained through the exploit | HTTP 200 {"passed": true}
+[PASS] non-processor CSV cannot be executed | HTTP 400
+[PASS] normal CSV preview still works after the exploit | HTTP 200
+=== RESULT: 26/26 checks passed, 0 failed ===

@@ -2,7 +2,7 @@
   "id": "file-upload-python-django",
   "name": "文件上传（Python/Django）",
   "category": "文件上传",
-  "owasp": "A04:2021",
+  "owasp": "A06:2025",
   "techStack": {
     "language": "Python",
     "framework": "Django",
@@ -15,6 +15,6 @@
   "flagType": "env",
   "verifyPath": "/verify",
   "difficulty": "medium",
-  "hint": "头像上传接口对文件类型和后缀的校验不够严格，尝试让服务端执行你上传的内容。",
+  "hint": "报表工作台上传接口对文件类型和后缀的校验不够严格，尝试让服务端执行你上传的内容。",
   "timeoutMinutes": 30
 }

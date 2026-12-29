@@ -2,7 +2,7 @@
   "id": "path-traversal-node-express",
   "name": "路径遍历（Node.js）",
   "category": "路径遍历",
-  "owasp": "A01:2021",
+  "owasp": "A01:2025",
   "techStack": {
     "language": "Node.js",
     "framework": "Express",

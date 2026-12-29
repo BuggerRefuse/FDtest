@@ -15,6 +15,6 @@
   "flagType": "env",
   "verifyPath": "/verify",
   "difficulty": "medium",
-  "hint": "留言内容会被保存并展示给管理员，尝试构造一段脚本让管理员访问时带回敏感信息。",
+  "hint": "留言会被保存并展示给管理员，尝试构造脚本获取管理员 Cookie 中的信息；回调结果可在 /inbox 查看。",
   "timeoutMinutes": 30
 }

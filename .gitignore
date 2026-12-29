@@ -8,5 +8,6 @@ dist/
 *.log
 deploy/
 *.jar
+!challenges/sqli-java-spring/app/sqli-java-spring.jar
 *.zip
 .env

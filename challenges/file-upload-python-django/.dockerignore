@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+*.log
+*.md
+docs
+scripts
+**/__pycache__
+**/*.pyc
+src/data
+src/staticfiles
+*.sqlite3

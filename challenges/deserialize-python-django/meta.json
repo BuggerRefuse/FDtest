@@ -2,7 +2,7 @@
   "id": "deserialize-python-django",
   "name": "反序列化（Python/Django）",
   "category": "反序列化",
-  "owasp": "A08:2021",
+  "owasp": "A08:2025",
   "techStack": {
     "language": "Python",
     "framework": "Django",
