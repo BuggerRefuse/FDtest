@@ -1,0 +1,40 @@
+server:
+  port: 8080
+  shutdown: graceful
+  tomcat:
+    threads:
+      max: 48
+      min-spare: 4
+    max-connections: 256
+    accept-count: 64
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+
+spring:
+  application:
+    name: lumen-ops-console
+  main:
+    banner-mode: "off"
+  lifecycle:
+    timeout-per-shutdown-phase: 15s
+  web:
+    resources:
+      # 页面模板放在 classpath:/pages/ 由 PageController 输出；静态资源只开放 /static/**
+      add-mappings: true
+
+app:
+  # entrypoint.sh 把运行时 FLAG 写入 /app/flag（0600，属主 10001），随后 unset FLAG。
+  flag-file: ${APP_FLAG_FILE:/app/flag}
+  jwt:
+    # 签名密钥仅用于 HS256 正常签发/校验；本场景的漏洞在于 alg=none 分支跳过验签。
+    secret: ${JWT_SECRET:lumen-ops-demo-signing-key-2026-change-me}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:480}
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: WARN
+    org.apache.catalina: WARN

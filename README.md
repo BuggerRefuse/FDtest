@@ -130,11 +130,15 @@ npm run dev
 ## 漏洞场景接入
 
 - `challenges/<id>/` 每个场景只需提供 `meta.json`、`docker-compose.yml`、`Dockerfile`、`src/`、`flag.txt`。
-- 15 个场景目录已预置 `meta.json`；场景 #1–#11（SQL 注入、XSS、文件上传、SSRF、命令注入、不安全反序列化、IDOR、CSRF、路径遍历、XXE、旧版 vm2 供应链失效）已交付完整应用、Docker 构建与 `/verify`，其余 4 个暂为占位。
+- 15 个场景目录已全部交付完整应用、Docker 构建与 `/verify`，覆盖 SQL 注入、XSS、文件上传、SSRF、命令注入、不安全反序列化、IDOR、CSRF、路径遍历、XXE、旧版 vm2 供应链失效、加密机制失效、JWT 身份验证失效、安全日志与警报失效、异常条件处理不当。
 - 补齐 `docker-compose.yml` 和 `Dockerfile` 后无需改 Java 代码，场景自动变为“可启动”。
 - 应用必须读取环境变量 `FLAG` 作为实例 flag，并实现 `POST /verify`：请求 `{"flag":"..."}`，响应 `{"passed":true|false}`。
 - 调度器需实现 `/instances` 四接口与 `/instance/{id}/**` 代理；Web 后端提交 Flag 时通过调度器内部代理调用 `/instance/{id}/verify`。
 - 详细说明见 `challenges/README.md` 与 `shared/api-contract.md`。
+
+## 最终验收
+
+- 15 个场景的最终验收结果、OWASP Top 10:2025 覆盖范围、运行端口和复测说明见 [docs/最终交付与验收报告.md](docs/最终交付与验收报告.md)。
 
 ## 动态路由与静态资源说明
 

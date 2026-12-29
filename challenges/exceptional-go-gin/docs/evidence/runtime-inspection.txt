@@ -1,0 +1,39 @@
+=== exceptional-go-gin runtime inspection (container exc-test-app-1) ===
+
+$ docker exec exc-test-app-1 id
+uid=10001(flowdesk) gid=10001(flowdesk) groups=10001(flowdesk)
+
+$ docker exec exc-test-app-1 ls -ln /flag /app
+-rw------- 1 10001 10001   33 Dec 29 23:52 /flag
+
+/app:
+total 21380
+-rwxr-xr-x 1 10001 10001     1397 Dec 29 23:51 entrypoint.sh
+-rwxr-xr-x 1 10001 10001 21885088 Dec 29 23:52 flowdesk
+
+$ docker exec exc-test-app-1 sh -c 'tr "\0" "\n" < /proc/1/environ | sort'
+DEBIAN_FRONTEND=noninteractive
+GIN_MODE=release
+GOMEMLIMIT=96MiB
+HOME=/nonexistent
+HOSTNAME=d6a2870e8bb6
+LANG=C.UTF-8
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PWD=/app
+TZ=Asia/Shanghai
+
+$ docker inspect exc-test-app-1 --format 'User={{.Config.User}} Memory={{.HostConfig.Memory}} PidsLimit={{.HostConfig.PidsLimit}} CapDrop={{.HostConfig.CapDrop}} SecurityOpt={{.HostConfig.SecurityOpt}}'
+User=10001:10001 Memory=134217728 PidsLimit=128 CapDrop=[ALL] SecurityOpt=[no-new-privileges:true]
+
+$ docker logs exc-test-app-1 2>&1 | grep -c 'flag{'   (count of flag{ in container logs)
+0
+
+$ docker logs exc-test-app-1 2>&1 | head -8
+[entrypoint] instance flag stored in /flag (value hidden, mode 600).
+2026/12/29 23:52:51 FlowDesk task center listening on :8080 (release mode)
+[entrypoint] starting FlowDesk task center on 0.0.0.0:8080 ...
+[GIN] 2026/12/29 - 23:53:03 | 200 |  51.25ms |    192.168.32.1 | POST     "/api/login"
+[GIN] 2026/12/29 - 23:53:03 | 200 | 87.878µs |    192.168.32.1 | GET      "/api/tasks"
+[GIN] 2026/12/29 - 23:53:03 | 200 | 88.375µs |    192.168.32.1 | GET      "/api/tasks/1"
+[GIN] 2026/12/29 - 23:53:03 | 403 | 27.314µs |    192.168.32.1 | GET      "/api/tasks/0"
+[GIN] 2026/12/29 - 23:53:03 | 200 | 35.215µs |    192.168.32.1 | GET      "/api/tasks/not-a-number"

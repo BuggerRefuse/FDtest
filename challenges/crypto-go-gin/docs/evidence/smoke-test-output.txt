@@ -1,0 +1,47 @@
+=== crypto-go-gin smoke test | base=http://127.0.0.1:18012 ===
+[PASS] healthz returns 200 UP with service=polaris-account | HTTP 200 {"service":"polaris-account","status":"UP"}
+[PASS] home page renders the light Polaris sign-in UI | HTTP 200 bytes=2498
+[PASS] home page contains no challenge hints, verify endpoint or flag form | only brand, sign-in form and demo hint are rendered
+[PASS] health and home do not directly leak the flag | no flag value in /healthz or /
+[PASS] front-end renders server data with textContent and has no HTML injection sink | HTTP 200 bytes=8685
+[PASS] light-theme stylesheet is served with the expected content type | HTTP 200 Content-Type=text/css; charset=utf-8
+[PASS] unauthenticated /console redirects (302) back to the sign-in page | HTTP 302 Location=/
+[PASS] unauthenticated /api/me returns 401 | HTTP 401 {"error":"未登录或会话已过期。"}
+[PASS] unauthenticated /api/mailbox returns 401 | HTTP 401 {"error":"未登录或会话已过期。"}
+[PASS] unauthenticated /api/admin/flag returns 401 | HTTP 401 {"error":"未登录或会话已过期。"}
+[PASS] wrong password is rejected with 401 | HTTP 401 {"error":"用户名或密码不正确。"}
+[PASS] demo account alice signs in with the published development password | HTTP 200 {"message":"登录成功。"}
+[PASS] /api/me reports alice as a regular user | HTTP 200 {"user":{"username":"alice","displayName":"Alice Chen","role":"user"}}
+[PASS] regular user alice is denied by /api/admin/flag (403) | HTTP 403 {"error":"仅管理员可访问管理控制台。"}
+[PASS] signed-in alice can load the console page (admin card is present but hidden) | HTTP 200 bytes=2639
+[PASS] fresh alice mailbox is empty | HTTP 200 {"messages":[]}
+[PASS] forgot-password returns an identical generic message for existing and unknown accounts | HTTP 200/200 message=如果该账号存在，重置令牌已发送至该账号的站内信箱，10 分钟内有效。
+----- exploit/predict_token.go output -----
+    [1] 已登录 alice，准备校准令牌生成序列
+    [2] 本账号收到的重置令牌 = 590952（本机请求时刻 1798559348 ~ 1798559348）
+    [3] 命中种子 seed=1798559348（本机时钟偏移 +0 秒）→ 令牌 = F(seed)
+    [4] 已对 admin 发起重置，按偏移预测其令牌生成秒 ≈ 1798559348
+        尝试 token=590952 (seed=1798559348) -> HTTP 200 密码已重置，请使用新密码登录。
+    [5] admin 口令已重置为 Polaris@2026!
+    [6] 管理员登录成功，GET /api/admin/flag => flag{dev_crypto_go_gin_2026}
+    [7] /verify => passed=true
+-------------------------------------------
+[PASS] reference exploit predicts the admin reset token, resets the password and reads the flag | flag=flag{dev_crypto_go_gin_2026}
+[PASS] flag read from the admin console equals the expected injected flag | expected=flag{dev_crypto_go_gin_2026} extracted=flag{dev_crypto_go_gin_2026}
+[PASS] /verify rejects wrong flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects missing flag field | HTTP 200 {"passed":false}
+[PASS] /verify rejects empty flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects non-string flag | HTTP 200 {"passed":false}
+[PASS] /verify accepts the flag read from the admin console | HTTP 200 {"passed":true} | flag=flag{dev_crypto_go_gin_2026}
+[PASS] admin signs in with the predicted-and-reset password | HTTP 200 {"message":"登录成功。"}
+[PASS] admin session can read /api/admin/flag | HTTP 200 flag=flag{dev_crypto_go_gin_2026}
+[PASS] alice's mailbox receives a 6-digit reset token after requesting a reset | HTTP 200 token=425502 messages=3
+[PASS] reset with a wrong token is rejected (400) without revealing details | HTTP 400 {"error":"重置令牌无效或已过期。"}
+[PASS] weak new password is rejected (400) and does not consume the token | HTTP 400 {"error":"新密码长度需为 8 到 64 个字符。"}
+[PASS] valid reset token sets alice's new password | HTTP 200 {"message":"密码已重置，请使用新密码登录。"}
+[PASS] reset token is single-use: replaying the same token is rejected (400) | HTTP 400 {"error":"重置令牌无效或已过期。"}
+[PASS] alice signs in with the new password | HTTP 200
+[PASS] old alice password no longer works after reset | HTTP 401
+[PASS] 5 consecutive failures lock the account: further attempts return 429 | next four=[400, 400, 400, 400] sixth=429 {"error":"该账号的重置尝试次数过多，已临时锁定，请 10 分钟后再试。"}
+[PASS] flag files are not publicly served over HTTP | /flag=404, /flag.txt=404, /app/flag.txt=404
+=== RESULT: 35/35 checks passed, 0 failed ===

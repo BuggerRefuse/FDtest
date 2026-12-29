@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 · Lumen 运维控制台</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="login">
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/" aria-label="Lumen 运维控制台首页">
+            <span class="brand-mark">LM</span>
+            <span class="brand-text">Lumen 运维控制台<small>Lumen Ops Console</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+            <a class="active" href="/">登录</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container narrow">
+    <section class="panel card">
+        <span class="eyebrow">SIGN IN</span>
+        <h1>登录运维控制台</h1>
+        <p class="subtitle">使用 Lumen 工号账号登录，查看值班概览与服务告警。</p>
+
+        <form id="loginForm" class="form" autocomplete="off" novalidate>
+            <label for="username">账号</label>
+            <input id="username" name="username" type="text" maxlength="64" placeholder="例如 ops" spellcheck="false" autocomplete="username" required>
+
+            <label for="password">密码</label>
+            <input id="password" name="password" type="password" maxlength="128" placeholder="请输入密码" autocomplete="current-password" required>
+
+            <button type="submit" id="submitBtn" class="btn btn-primary btn-block">登录</button>
+        </form>
+
+        <div id="formMessage" class="notice error" role="alert" hidden></div>
+
+        <div class="hint-box">
+            <strong>演示账号</strong>
+            <span>值班工程师：<code>ops</code> / <code>ops123456</code></span>
+            <span>管理员：<code>admin</code>（口令随机生成，不在页面公布）</span>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">Lumen 运维控制台 · 值班与告警</footer>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

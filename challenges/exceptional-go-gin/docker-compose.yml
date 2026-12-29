@@ -1,0 +1,33 @@
+# 场景 15：异常条件处理不当 —— 失败开放（Go / Gin / strconv.Atoi 错误被忽略）
+# 统一入口：调度器用 docker compose -p <project> up/down，并通过环境变量 FLAG 注入每实例独立 flag。
+# 本文件不固定 container_name，便于调度器并发启动多个实例。
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cns-range/exceptional-go-gin:latest
+    ports:
+      # 本地开发默认 8080；调度器可用 HOST_PORT=0 让 Docker 随机分配宿主端口，再按端口映射生成统一入口
+      - "${HOST_PORT:-8080}:8080"
+    environment:
+      # 生产由调度器注入唯一值；未注入时使用开发默认 flag（与 flag.txt 一致）
+      FLAG: "${FLAG:-flag{dev_exceptional_go_gin_2026}}"
+      GIN_MODE: "release"
+    user: "10001:10001"
+    mem_limit: 128m
+    cpus: 1.0
+    pids_limit: 128
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    stop_grace_period: 10s
+    healthcheck:
+      # 使用同一二进制探测 GET /healthz，无需额外安装 curl/wget。
+      test: ["CMD", "/app/flowdesk", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s

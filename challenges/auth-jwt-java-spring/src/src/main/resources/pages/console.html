@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>值班控制台 · Lumen 运维控制台</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="console">
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/console" aria-label="Lumen 运维控制台">
+            <span class="brand-mark">LM</span>
+            <span class="brand-text">Lumen 运维控制台<small>Lumen Ops Console</small></span>
+        </a>
+        <div class="user-box">
+            <span id="userChip" class="user-chip">…</span>
+            <button type="button" id="logoutBtn" class="btn btn-ghost">退出登录</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <section class="panel card">
+        <span class="eyebrow">ON-CALL DASHBOARD</span>
+        <h1 id="welcomeTitle">值班控制台</h1>
+        <p class="subtitle" id="welcomeSub">正在加载当前会话…</p>
+        <dl class="meta-grid">
+            <div class="meta-item"><dt>账号</dt><dd id="accountName">—</dd></div>
+            <div class="meta-item"><dt>角色</dt><dd id="accountRole">—</dd></div>
+            <div class="meta-item"><dt>工号 UID</dt><dd id="accountUid">—</dd></div>
+        </dl>
+    </section>
+
+    <section class="panel card" id="adminCard" hidden>
+        <span class="eyebrow">ADMIN CONSOLE</span>
+        <h2>管理控制台</h2>
+        <p class="subtitle">仅 ADMIN 角色可见。请妥善保管该值，不要泄露给普通值班账号。</p>
+        <div class="secret-box">
+            <span class="secret-label">实例 Flag</span>
+            <code id="flagValue" class="secret-value">—</code>
+        </div>
+    </section>
+
+    <section class="panel card">
+        <span class="eyebrow">SERVICES</span>
+        <h2>服务状态</h2>
+        <ul id="serviceList" class="service-list">
+            <li class="empty">正在加载…</li>
+        </ul>
+    </section>
+
+    <section class="panel card">
+        <span class="eyebrow">ALERTS</span>
+        <h2>最近告警</h2>
+        <ul id="alertList" class="alert-list">
+            <li class="empty">正在加载…</li>
+        </ul>
+    </section>
+
+    <section class="panel card">
+        <span class="eyebrow">SESSION TOKEN</span>
+        <h2>当前会话令牌</h2>
+        <p class="subtitle">登录后签发的 JWT 保存在浏览器本地存储，后续每个 <code>/api/**</code> 请求都通过 <code>Authorization: Bearer</code> 携带。</p>
+        <div class="token-grid">
+            <div class="token-box">
+                <span class="token-label">Header</span>
+                <pre id="tokenHeader" class="token-pre">—</pre>
+            </div>
+            <div class="token-box">
+                <span class="token-label">Payload</span>
+                <pre id="tokenPayload" class="token-pre">—</pre>
+            </div>
+        </div>
+        <div class="token-box wide">
+            <span class="token-label">原始令牌</span>
+            <pre id="tokenRaw" class="token-pre">—</pre>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">Lumen 运维控制台 · 值班与告警</footer>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

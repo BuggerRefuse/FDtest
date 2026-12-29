@@ -1,0 +1,90 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>运维支持台 · AegisDesk</title>
+    <link rel="icon" href="{% static 'desk/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'desk/style.css' %}">
+</head>
+<body data-page="index">
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/" aria-label="AegisDesk 运维支持台首页">
+            <span class="brand-mark" aria-hidden="true">AD</span>
+            <span class="brand-text">AegisDesk 运维支持台<small>AegisDesk Service Desk</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+            <a class="active" href="/">支持台</a>
+            <a href="/recovery/">应急恢复</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-head">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>SERVICE DESK</p>
+        <h1>运维支持台</h1>
+        <p class="lede">值班专员登录后查看待办工单；管理员账号不可用时，可通过应急恢复通道重新签发管理员会话。</p>
+    </section>
+
+    <div class="layout-grid">
+        <div class="layout-main">
+            {% if agent %}
+            <section class="panel card" id="ticketsCard">
+                <span class="eyebrow">MY QUEUE</span>
+                <h2>待办工单</h2>
+                <p class="subtitle">当前值班：{{ agent.displayName }}（{{ agent.username }}）</p>
+                <ul id="ticketList" class="ticket-list">
+                    <li class="empty">正在加载工单…</li>
+                </ul>
+                <div class="actions">
+                    {% if is_admin %}<a class="btn btn-primary" href="/console/">进入管理员控制台</a>{% endif %}
+                    <button type="button" id="logoutBtn" class="btn btn-ghost">退出值班登录</button>
+                </div>
+            </section>
+            {% else %}
+            <section class="panel card">
+                <span class="eyebrow">SIGN IN</span>
+                <h2>支持专员登录</h2>
+                <p class="subtitle">登录后查看分配给值班组的待办工单。</p>
+
+                <form id="loginForm" class="form" autocomplete="off" novalidate>
+                    <label for="username">账号</label>
+                    <input id="username" name="username" type="text" maxlength="64" placeholder="例如 agent" spellcheck="false" autocomplete="username" required>
+
+                    <label for="password">密码</label>
+                    <input id="password" name="password" type="password" maxlength="128" placeholder="请输入密码" autocomplete="current-password" required>
+
+                    <button type="submit" id="submitBtn" class="btn btn-primary btn-block">登录支持台</button>
+                </form>
+
+                <div id="formMessage" class="notice error" role="alert" hidden></div>
+
+                <div class="hint-box">
+                    <strong>演示账号</strong>
+                    <span>值班专员：<code>agent</code> / <code>aegis123456</code></span>
+                </div>
+            </section>
+            {% endif %}
+        </div>
+
+        <aside class="layout-side">
+            <section class="panel card">
+                <span class="eyebrow">HANDBOOK</span>
+                <h2>值班说明</h2>
+                <ul class="info-list">
+                    <li>支持台 7×24 小时受理内部 IT 工单，值班专员负责分派与首次响应。</li>
+                    <li>管理员账号不可用时，可由现场人员通过 <a href="/recovery/">管理员应急恢复</a> 通道重新签发管理员会话。</li>
+                    <li>应急恢复与管理员登录会写入安全日志，可在管理员控制台的“安全日志”页查看。</li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+</main>
+
+<footer class="site-footer">AegisDesk 运维支持台 · 内部 IT 服务</footer>
+<script src="{% static 'desk/app.js' %}" defer></script>
+</body>
+</html>

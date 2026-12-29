@@ -1,0 +1,41 @@
+=== crypto-go-gin runtime inspection (container crypto-test-app-1) ===
+
+$ docker exec crypto-test-app-1 id
+uid=10001(polaris) gid=10001(polaris) groups=10001(polaris)
+
+$ docker exec crypto-test-app-1 ls -ln /flag /app
+-rw------- 1 10001 10001   28 Dec 29 23:48 /flag
+
+/app:
+total 21392
+-rwxr-xr-x 1 10001 10001     1393 Dec 29 23:45 entrypoint.sh
+-rwxr-xr-x 1 10001 10001 21897376 Dec 29 23:48 polaris
+
+$ docker exec crypto-test-app-1 sh -c 'tr "\0" "\n" < /proc/1/environ | sort'
+DEBIAN_FRONTEND=noninteractive
+GIN_MODE=release
+GOMEMLIMIT=96MiB
+HOME=/nonexistent
+HOSTNAME=91c63ec10f1a
+LANG=C.UTF-8
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PWD=/app
+TZ=Asia/Shanghai
+
+$ docker inspect crypto-test-app-1 --format 'User={{.Config.User}} Memory={{.HostConfig.Memory}} PidsLimit={{.HostConfig.PidsLimit}} CapDrop={{.HostConfig.CapDrop}} SecurityOpt={{.HostConfig.SecurityOpt}}'
+User=10001:10001 Memory=134217728 PidsLimit=128 CapDrop=[ALL] SecurityOpt=[no-new-privileges:true]
+
+$ docker logs crypto-test-app-1 2>&1 | grep -c 'flag{'   (期望 0：日志中不出现 flag 值)
+0
+
+$ docker logs crypto-test-app-1 2>&1 | head -8
+2026/12/29 23:48:58 Polaris account center listening on :8080 (release mode)
+[entrypoint] instance flag stored in /flag (value hidden, mode 600).
+[entrypoint] starting Polaris account center on 0.0.0.0:8080 ...
+[GIN] 2026/12/29 - 23:49:02 | 200 | 95.822µs |    192.168.32.1 | GET      "/"
+[GIN] 2026/12/29 - 23:49:02 | 200 | 188.983µs |    192.168.32.1 | GET      "/static/app.js"
+[GIN] 2026/12/29 - 23:49:02 | 200 | 98.616µs |    192.168.32.1 | GET      "/static/style.css"
+[GIN] 2026/12/29 - 23:49:02 | 302 | 70.533µs |    192.168.32.1 | GET      "/console"
+[GIN] 2026/12/29 - 23:49:02 | 401 | 53.532µs |    192.168.32.1 | GET      "/api/me"
+
+[OK] inspection captured

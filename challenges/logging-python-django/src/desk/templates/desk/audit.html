@@ -1,0 +1,96 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>安全日志与告警 · AegisDesk</title>
+    <link rel="icon" href="{% static 'desk/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'desk/style.css' %}">
+</head>
+<body data-page="audit">
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/console/" aria-label="AegisDesk 管理员控制台">
+            <span class="brand-mark" aria-hidden="true">AD</span>
+            <span class="brand-text">AegisDesk 运维支持台<small>AegisDesk Service Desk</small></span>
+        </a>
+        <div class="user-box">
+            <a class="nav-link" href="/console/">管理员控制台</a>
+            <a class="nav-link" href="/">支持台</a>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <section class="panel card">
+        <span class="eyebrow">SECURITY AUDIT</span>
+        <h1>安全日志与告警</h1>
+        <p class="subtitle">本页展示已写入安全日志的审计事件与告警。当前策略：同一来源连续 {{ failure_limit }} 次恢复 PIN 校验失败 → 锁定 {{ lock_minutes }} 分钟并触发告警。</p>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <span class="stat-label">恢复 PIN 失败尝试（近 {{ window_minutes }} 分钟）</span>
+                <strong class="stat-value" id="statFailures">{{ recent_failures }}</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">锁定中的来源</span>
+                <strong class="stat-value" id="statLocked">{{ locked_sources }}</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">未处置告警</span>
+                <strong class="stat-value" id="statAlerts">{{ alerts|length }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel card">
+        <span class="eyebrow">ALERTS</span>
+        <h2>安全告警</h2>
+        {% if alerts %}
+        <ul class="alert-list">
+            {% for alert in alerts %}
+            <li class="alert-item">
+                <span class="alert-time">{{ alert.time }}</span>
+                <span class="badge badge-warn">{{ alert.level }}</span>
+                <span class="alert-text">{{ alert.text }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty" id="alertsEmpty">当前没有告警。</p>
+        {% endif %}
+    </section>
+
+    <section class="panel card">
+        <span class="eyebrow">EVENTS</span>
+        <h2>审计事件</h2>
+        {% if events %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr><th>时间</th><th>类型</th><th>操作者</th><th>来源</th><th>详情</th></tr>
+                </thead>
+                <tbody>
+                {% for event in events %}
+                <tr>
+                    <td class="mono">{{ event.time }}</td>
+                    <td><span class="badge badge-info">{{ event.type }}</span></td>
+                    <td>{{ event.actor }}</td>
+                    <td class="mono">{{ event.source }}</td>
+                    <td>{{ event.detail }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty" id="eventsEmpty">暂无审计事件。</p>
+        {% endif %}
+        <p class="footnote">说明：只有通过审计埋点写入的事件才会出现在本页；未被记录的操作不会在此显示。</p>
+    </section>
+</main>
+
+<footer class="site-footer">AegisDesk 运维支持台 · 内部 IT 服务</footer>
+</body>
+</html>

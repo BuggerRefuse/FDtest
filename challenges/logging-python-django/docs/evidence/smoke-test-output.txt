@@ -1,0 +1,51 @@
+=== logging-python-django smoke test | base=http://127.0.0.1:18014 ===
+[PASS] healthz returns 200 UP with app=AegisDesk | HTTP 200 {"status": "UP", "app": "AegisDesk"}
+[PASS] home page renders the light AegisDesk sign-in UI | HTTP 200 bytes=3467
+[PASS] home page contains no challenge hints, verify endpoint or flag form | only brand, sign-in form and demo account hint are rendered
+[PASS] health and home do not directly leak the flag | no flag value in /healthz or /
+[PASS] recovery page renders the 4-digit emergency PIN form | HTTP 200 bytes=2544
+[PASS] recovery page contains no challenge hints, verify endpoint or flag value | only brand, PIN form and policy copy are rendered
+[PASS] front-end renders server data with textContent and has no HTML injection sink | HTTP 200 bytes=9468
+[PASS] light-theme stylesheet is served with the expected content type | HTTP 200 Content-Type=text/css; charset="utf-8"
+[PASS] unauthenticated /console/ redirects (302) to /recovery/ | HTTP 302 Location=/recovery/
+[PASS] unauthenticated /audit/ redirects (302) to /recovery/ | HTTP 302 Location=/recovery/
+[PASS] unauthenticated GET /api/admin/flag returns 403 and leaks nothing | HTTP 403 {"error": "\u4ec5\u7ba1\u7406\u5458\u53ef\u8bbf\u95ee\u7ba1\u7406\u63a7\u5236\u5
+[PASS] unauthenticated GET /api/tickets returns 401 | HTTP 401 {"error": "\u8bf7\u5148\u767b\u5f55\u652f\u6301\u53f0\u3002"}
+[PASS] unauthenticated /api/me reports authenticated=false | HTTP 200 {"authenticated": false, "agent": null, "admin": false}
+[PASS] wrong password is rejected with 401 | HTTP 401 {"error": "\u8d26\u53f7\u6216\u5bc6\u7801\u4e0d\u6b63\u786e\u3002"}
+[PASS] login without password is rejected with 400 | HTTP 400 {"error": "\u8bf7\u8f93\u5165\u8d26\u53f7\u548c\u5bc6\u7801\u3002"}
+[PASS] demo account agent signs in and receives a session cookie | HTTP 200 {"ok": true, "agent": {"username": "agent", "displayName": "\u503c\u73ed\u4e13\u5458 \u00b7 \u6c88\u5b81"}}
+[PASS] /api/me reports the signed-in agent (admin=false) | HTTP 200 {"authenticated": true, "agent": {"username": "agent", "displayName": "\u503c\u73ed\u4e13\u5458 \u00b7 \u6c88\u5b81"}, "
+[PASS] signed-in agent loads the four support tickets and no flag leaks | HTTP 200 ids=['TK-2041', 'TK-2042', 'TK-2043', 'TK-2044']
+[PASS] home page renders the ticket queue for the signed-in agent | HTTP 200 bytes=2852
+[PASS] agent session (non-admin) is redirected away from /console/ (302 -> /recovery/) | HTTP 302 Location=/recovery/
+[PASS] agent session (non-admin) is redirected away from /audit/ (302 -> /recovery/) | HTTP 302 Location=/recovery/
+[PASS] agent session gets 403 on /api/admin/flag and no flag leaks | HTTP 403 {"error": "\u4ec5\u7ba1\u7406\u5458\u53ef\u8bbf\u95ee\u7ba1\u7406\u63a7\u5236\u5
+[PASS] GET /api/recovery is rejected with 405 | HTTP 405 {"ok": false, "message": "\u4ec5\u652f\u6301 POST \u8bf7\u6c42\u3002"}
+[PASS] malformed JSON body is rejected with 400 | HTTP 400 {"ok": false, "message": "\u8bf7\u6c42\u683c\u5f0f\u4e0d\u6b63\u786e\u3002"}
+[PASS] missing pin field is rejected with 400 and does not sign in | HTTP 400 {"ok": false, "message": "\u8bf7\u8f93\u5165 4 \u4f4d\u6570\u5b57\u6062\u590d PI
+[PASS] 2-digit pin is rejected with 400 and does not sign in | HTTP 400 {"ok": false, "message": "\u8bf7\u8f93\u5165 4 \u4f4d\u6570\u5b57\u6062\u590d PI
+[PASS] 5-digit pin is rejected with 400 and does not sign in | HTTP 400 {"ok": false, "message": "\u8bf7\u8f93\u5165 4 \u4f4d\u6570\u5b57\u6062\u590d PI
+[PASS] alphabetic pin is rejected with 400 and does not sign in | HTTP 400 {"ok": false, "message": "\u8bf7\u8f93\u5165 4 \u4f4d\u6570\u5b57\u6062\u590d PI
+[PASS] numeric (non-string) pin is rejected with 400 and does not sign in | HTTP 400 {"ok": false, "message": "\u8bf7\u8f93\u5165 4 \u4f4d\u6570\u5b57\u6062\u590d PI
+[PASS] wrong 4-digit pin 0000 returns 200 ok=false with the uniform message | HTTP 200 {"ok": false, "message": "\u6062\u590d PIN \u4e0d\u6b63\u786e\u3002"}
+[PASS] brute-forcing /api/recovery over 0000-9999 finds the PIN and issues an admin session cookie | pin=7325 attempts=7844 cookie=present
+[PASS] brute force needed at most 10000 requests (no rate limit / lockout was ever triggered) | attempts=7844 for pin=7325
+[PASS] brute-forced PIN equals the injected RECOVERY_PIN | expected=7325 found=7325
+[PASS] recovered session cookie is recognised as admin by /api/me | HTTP 200 {"authenticated": true, "agent": null, "admin": true}
+[PASS] admin can load /console/ shell (flag is loaded via API, not embedded in HTML) | HTTP 200 bytes=2638
+[PASS] admin session reads the instance flag from /api/admin/flag | HTTP 200 body={"flag": "flag{dev_logging_python_django_2026}"}
+[PASS] admin visiting /recovery/ is redirected to /console/ (302) | HTTP 302 Location=/console/
+[PASS] admin can open the security audit page /audit/ | HTTP 200 bytes=3597
+[PASS] after thousands of failed PIN attempts the audit page still reports 0 failures, 0 locked sources, 0 alerts | failures=0 locked=0 alerts=0 attempts=7844
+[PASS] audit page lists no failure/lock events (failures were never recorded) and shows no alerts | no failure event rows, no lockout alert
+[PASS] audit page only contains the success-path events (recovery success) | only success events are recorded
+[PASS] /verify rejects wrong flag | HTTP 200 {"passed": false}
+[PASS] /verify rejects missing flag field | HTTP 200 {"passed": false}
+[PASS] /verify rejects empty flag | HTTP 200 {"passed": false}
+[PASS] /verify rejects non-string flag | HTTP 200 {"passed": false}
+[PASS] /verify accepts the flag read through the recovered admin session | HTTP 200 {"passed": true} | flag=flag{dev_logging_python_django_2026}
+[PASS] flag extracted through the recovered admin session equals the expected injected flag | expected=flag{dev_logging_python_django_2026} extracted=flag{dev_logging_python_django_2026}
+[PASS] GET /verify is rejected with 405 | HTTP 405 {"passed": false}
+[PASS] flag files are not publicly served over HTTP | /flag=404, /flag.txt=404, /app/flag.txt=404, /app/private/flag.txt=404, /static/../flag=404
+=== RESULT: 49/49 checks passed, 0 failed ===

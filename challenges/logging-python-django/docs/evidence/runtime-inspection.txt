@@ -1,0 +1,73 @@
+=== logging-python-django runtime inspection (container log-test-app-1) ===
+
+$ docker exec log-test-app-1 id
+uid=10001(aegisdesk) gid=10001(aegisdesk) groups=10001(aegisdesk)
+
+$ docker exec log-test-app-1 ls -ln /app /app/flag /app/private
+-r-------- 1 10001 10001   36 Dec 30 00:05 /app/flag
+
+/app:
+total 28
+drwxr-xr-x 2     0     0 4096 Dec 30 00:02 aegisdesk
+drwxr-xr-x 4     0     0 4096 Dec 30 00:03 desk
+-r-------- 1 10001 10001   36 Dec 30 00:05 flag
+-rwxr-xr-x 1     0     0  313 Dec 30 00:02 manage.py
+drwx------ 1 10001 10001 4096 Dec 30 00:05 private
+-rwxr-xr-x 1     0     0   82 Dec 30 00:02 requirements.txt
+drwxr-xr-x 3     0     0 4096 Dec 30 00:04 staticfiles
+
+/app/private:
+total 0
+
+$ docker exec log-test-app-1 sh -c 'tr "\0" "\n" < /proc/1/environ | sort'
+DJANGO_SECRET_KEY=aegisdesk-local-demo-only-change-me
+GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305
+GUNICORN_THREADS=4
+GUNICORN_WORKERS=1
+HOME=/home/aegisdesk
+HOSTNAME=af4e77653987
+LANG=C.UTF-8
+PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PIP_DISABLE_PIP_VERSION_CHECK=1
+PIP_NO_CACHE_DIR=1
+PWD=/app
+PYTHONDONTWRITEBYTECODE=1
+PYTHONUNBUFFERED=1
+PYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c
+PYTHON_VERSION=3.12.16
+RECOVERY_PIN=7325
+TZ=Asia/Shanghai
+
+$ docker inspect log-test-app-1 --format 'User={{.Config.User}} Memory={{.HostConfig.Memory}} PidsLimit={{.HostConfig.PidsLimit}} CapDrop={{.HostConfig.CapDrop}} SecurityOpt={{.HostConfig.SecurityOpt}}'
+User=10001:10001 Memory=536870912 PidsLimit=256 CapDrop=[] SecurityOpt=[no-new-privileges:true]
+
+$ docker logs log-test-app-1 2>&1 | grep -c 'flag{'   (expect 0)
+0
+
+$ docker logs log-test-app-1 2>&1 | head -6
+[entrypoint] starting AegisDesk on 0.0.0.0:8000 with gunicorn...
+[2026-12-30 00:05:53 +0800] [1] [INFO] Starting gunicorn 27.0.1
+127.0.0.1 - - [30/Dec/2026:00:05:58 +0800] "GET /healthz HTTP/1.1" 200 36 "-" "Python-urllib/3.12"
+192.168.32.1 - - [30/Dec/2026:00:05:59 +0800] "GET /healthz HTTP/1.1" 200 36 "-" "Python-urllib/3.13"
+[2026-12-30 00:05:53 +0800] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+192.168.32.1 - - [30/Dec/2026:00:05:59 +0800] "GET / HTTP/1.1" 200 3467 "-" "Python-urllib/3.13"
+
+$ curl -sD - -o /dev/null http://127.0.0.1:18014/  (response headers)
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Tue, 29 Dec 2026 16:06:21 GMT
+Connection: keep-alive
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-store
+X-Frame-Options: DENY
+Content-Length: 3467
+Vary: Cookie
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+
+$ curl -s http://127.0.0.1:18014/healthz
+{"status": "UP", "app": "AegisDesk"}
+
+[OK] inspection captured

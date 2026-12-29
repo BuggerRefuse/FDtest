@@ -15,6 +15,6 @@
   "flagType": "env",
   "verifyPath": "/verify",
   "difficulty": "medium",
-  "hint": "管理接口信任 JWT 中的角色声明，尝试构造签名无效但角色为 admin 的令牌。",
+  "hint": "管理接口信任 JWT 中的角色声明（role），尝试构造签名无效但 role 为 ADMIN 的令牌。",
   "timeoutMinutes": 30
 }
