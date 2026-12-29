@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fdtest.local/schemas/audit-event.schema.json",
+  "title": "AuditEvent",
+  "type": "object",
+  "required": ["id", "username", "action", "success", "createdAt"],
+  "properties": {
+    "id": { "type": "integer" },
+    "userId": { "type": ["integer", "null"] },
+    "username": { "type": "string" },
+    "action": { "type": "string" },
+    "resource": { "type": ["string", "null"] },
+    "method": { "type": ["string", "null"] },
+    "path": { "type": ["string", "null"] },
+    "ip": { "type": ["string", "null"] },
+    "success": { "type": "boolean" },
+    "status": { "type": ["integer", "null"] },
+    "costMs": { "type": ["integer", "null"] },
+    "detail": { "type": ["string", "null"] },
+    "createdAt": { "type": "string", "format": "date-time" }
+  }
+}

@@ -1,0 +1,91 @@
+server:
+  port: ${GATEWAY_PORT:8088}
+
+spring:
+  application:
+    name: fd-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: assistant-api
+              uri: ${AGENT_SERVICE_URI:http://localhost:8083}
+              order: -10
+              predicates:
+                - Path=/api/assistant/**
+              filters:
+                - RewritePath=/api/assistant/(?<segment>.*), /agent/$\{segment}
+            - id: web-backend
+              uri: ${WEB_BACKEND_URI:http://localhost:8080}
+              predicates:
+                - Path=/api/**
+            - id: agent-service
+              uri: ${AGENT_SERVICE_URI:http://localhost:8083}
+              predicates:
+                - Path=/agent/**
+            - id: algo-service
+              uri: ${ALGO_SERVICE_URI:http://localhost:8084}
+              predicates:
+                - Path=/algo/**
+              filters:
+                - StripPrefix=1
+            - id: scheduler-service
+              uri: ${SCHEDULER_URI:http://localhost:8082}
+              predicates:
+                - Path=/scheduler/**
+              filters:
+                - StripPrefix=1
+            - id: instance-proxy
+              uri: ${SCHEDULER_URI:http://localhost:8082}
+              order: -5
+              predicates:
+                - Path=/instance/**
+            - id: web-frontend
+              uri: ${WEB_BACKEND_URI:http://localhost:8080}
+              order: 100
+              predicates:
+                - Path=/**
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowedOriginPatterns: ${GATEWAY_ALLOWED_ORIGINS:http://localhost:8088,http://127.0.0.1:8088,http://localhost:5173,http://127.0.0.1:5173}
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - PATCH
+                  - OPTIONS
+                allowedHeaders: "*"
+                allowCredentials: true
+                maxAge: 3600
+
+gateway:
+  jwt:
+    secret: ${JWT_SECRET:fdtest-dev-secret-key-please-change-in-production-2026}
+  auth:
+    enabled: ${GATEWAY_AUTH_ENABLED:true}
+    protected-paths:
+      - /api/**
+      - /agent/**
+      - /algo/**
+      - /scheduler/**
+      - /instance/**
+    whitelist:
+      - /api/auth/login
+      - /api/auth/register
+      - /api/platform/status
+      - /actuator/health
+      - /actuator/info
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+

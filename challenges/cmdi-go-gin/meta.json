@@ -1,0 +1,20 @@
+{
+  "id": "cmdi-go-gin",
+  "name": "命令注入（Go/Gin）",
+  "category": "命令注入",
+  "owasp": "A03:2021",
+  "techStack": {
+    "language": "Go",
+    "framework": "Gin",
+    "server": "Gin"
+  },
+  "compose": "docker-compose.yml",
+  "appService": "app",
+  "appPort": 8080,
+  "memoryLimit": "128m",
+  "flagType": "env",
+  "verifyPath": "/verify",
+  "difficulty": "easy",
+  "hint": "诊断接口会把输入拼接进系统命令，尝试读取容器内的 flag 文件。",
+  "timeoutMinutes": 30
+}

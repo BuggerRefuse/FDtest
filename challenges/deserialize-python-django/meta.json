@@ -1,0 +1,20 @@
+{
+  "id": "deserialize-python-django",
+  "name": "反序列化（Python/Django）",
+  "category": "反序列化",
+  "owasp": "A08:2021",
+  "techStack": {
+    "language": "Python",
+    "framework": "Django",
+    "server": "Gunicorn"
+  },
+  "compose": "docker-compose.yml",
+  "appService": "app",
+  "appPort": 8000,
+  "memoryLimit": "512m",
+  "flagType": "env",
+  "verifyPath": "/verify",
+  "difficulty": "hard",
+  "hint": "服务端接收了一段经过编码的对象数据，尝试构造能被还原成预期类型的数据。",
+  "timeoutMinutes": 30
+}

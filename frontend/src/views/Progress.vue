@@ -1,0 +1,94 @@
+<template>
+  <div class="progress-page">
+    <div class="page-head">
+      <div>
+        <h2>我的进度</h2>
+        <p>已通关 {{ progress?.solvedCount ?? 0 }} / {{ progress?.totalScenarios ?? 0 }} 个场景</p>
+      </div>
+      <el-button :icon="Refresh" :loading="loading" @click="load">刷新</el-button>
+    </div>
+
+    <el-card shadow="never" class="progress-card">
+      <el-table :data="rows" v-loading="loading" empty-text="还没有挑战记录">
+        <el-table-column prop="name" label="场景" min-width="220" />
+        <el-table-column prop="category" label="分类" width="120" />
+        <el-table-column label="状态" width="100">
+          <template #default="{ row }">
+            <el-tag v-if="row.solved" type="success" effect="plain">已通关</el-tag>
+            <el-tag v-else-if="row.attempts > 0" type="warning" effect="plain">尝试中</el-tag>
+            <el-tag v-else type="info" effect="plain">未开始</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="attempts" label="提交次数" width="100" />
+        <el-table-column label="首次通关时间" min-width="180">
+          <template #default="{ row }">{{ formatTime(row.firstSolvedAt) }}</template>
+        </el-table-column>
+      </el-table>
+    </el-card>
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { Refresh } from '@element-plus/icons-vue'
+import { fetchProgress, fetchScenarios } from '../api/scenarios'
+
+const loading = ref(false)
+const progress = ref(null)
+const scenarios = ref([])
+
+const rows = computed(() => {
+  const map = new Map((progress.value?.items || []).map((item) => [item.sceneId, item]))
+  return scenarios.value.map((scene) => {
+    const item = map.get(scene.id)
+    return {
+      sceneId: scene.id,
+      name: scene.name,
+      category: scene.category,
+      solved: !!item?.solved,
+      attempts: item?.attempts || 0,
+      firstSolvedAt: item?.firstSolvedAt
+    }
+  })
+})
+
+const formatTime = (value) => (value ? String(value).replace('T', ' ').slice(0, 19) : '-')
+
+const load = async () => {
+  loading.value = true
+  try {
+    const [progressData, sceneList] = await Promise.all([fetchProgress(), fetchScenarios()])
+    progress.value = progressData
+    scenarios.value = sceneList
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(load)
+</script>
+
+<style scoped>
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.page-head h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  color: #1f4e79;
+}
+
+.page-head p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.progress-card {
+  border-radius: 10px;
+}
+</style>

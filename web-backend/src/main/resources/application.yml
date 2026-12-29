@@ -1,0 +1,49 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: fdtest-web-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: "jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:fdtest}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:123456Zzsnd}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Shanghai
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+
+app:
+  name: FDtest Platform
+  version: 0.1.0
+  jwt:
+    secret: ${JWT_SECRET:fdtest-dev-secret-key-please-change-in-production-2026}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:720}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:8088,http://127.0.0.1:8088,http://localhost:5173,http://127.0.0.1:5173}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD:admin123}
+  challenges:
+    root: ${CHALLENGES_ROOT:../challenges}
+  scheduler:
+    base-url: ${SCHEDULER_BASE_URL:http://localhost:8082}
+    connect-timeout-ms: ${SCHEDULER_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${SCHEDULER_READ_TIMEOUT_MS:10000}
+    instance-proxy-prefix: /instance
+
+logging:
+  level:
+    com.fdtest.platform: info
+

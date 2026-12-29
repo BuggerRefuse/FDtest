@@ -1,0 +1,20 @@
+{
+  "id": "xss-node-express",
+  "name": "存储型XSS（Node.js）",
+  "category": "XSS",
+  "owasp": "A03:2021",
+  "techStack": {
+    "language": "Node.js",
+    "framework": "Express",
+    "server": "Node.js"
+  },
+  "compose": "docker-compose.yml",
+  "appService": "app",
+  "appPort": 3000,
+  "memoryLimit": "256m",
+  "flagType": "env",
+  "verifyPath": "/verify",
+  "difficulty": "medium",
+  "hint": "留言内容会被保存并展示给管理员，尝试构造一段脚本让管理员访问时带回敏感信息。",
+  "timeoutMinutes": 30
+}

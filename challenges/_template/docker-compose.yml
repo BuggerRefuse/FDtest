@@ -1,0 +1,7 @@
+services:
+  app:
+    build: .
+    environment:
+      FLAG: "${FLAG}"
+    expose:
+      - "8080"
