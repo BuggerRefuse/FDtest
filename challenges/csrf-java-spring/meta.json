@@ -2,7 +2,7 @@
   "id": "csrf-java-spring",
   "name": "CSRF（Spring Boot）",
   "category": "CSRF",
-  "owasp": "A01:2021",
+  "owasp": "A01:2025",
   "techStack": {
     "language": "Java",
     "framework": "Spring Boot",

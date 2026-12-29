@@ -1,0 +1,8 @@
+.git
+.gitignore
+.env
+*.log
+docs
+scripts
+src/target
+**/__pycache__

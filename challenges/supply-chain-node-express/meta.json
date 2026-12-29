@@ -1,0 +1,20 @@
+{
+  "id": "supply-chain-node-express",
+  "name": "软件供应链失效（旧版 vm2 沙箱逃逸）",
+  "category": "软件供应链失效",
+  "owasp": "A03:2025",
+  "techStack": {
+    "language": "Node.js",
+    "framework": "Express",
+    "server": "Node.js"
+  },
+  "compose": "docker-compose.yml",
+  "appService": "app",
+  "appPort": 3000,
+  "memoryLimit": "256m",
+  "flagType": "env",
+  "verifyPath": "/verify",
+  "difficulty": "hard",
+  "hint": "报表脚本运行在旧版 vm2 沙箱中，尝试利用沙箱逃逸读取容器里的 flag。",
+  "timeoutMinutes": 30
+}

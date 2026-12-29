@@ -2,7 +2,7 @@
   "id": "xxe-python-django",
   "name": "XXE（Python/Django）",
   "category": "XXE",
-  "owasp": "A05:2021",
+  "owasp": "A02:2025",
   "techStack": {
     "language": "Python",
     "framework": "Django",

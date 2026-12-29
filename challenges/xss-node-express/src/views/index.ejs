@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>留言板</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='42' font-size='26' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EGB%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="board-page">
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/">
+            <span class="brand-mark">GB</span>
+            <span class="brand-text">留言板<small>Guestbook</small></span>
+        </a>
+    </div>
+</header>
+
+<main class="container board-container">
+    <section class="board-card" id="comments">
+        <div class="board-head">
+            <div>
+                <h2>留言板</h2>
+                <p class="board-sub">共 <span id="commentCount"><%= comments.length %></span> 条留言</p>
+            </div>
+        </div>
+
+        <% if (posted) { %>
+            <div class="notice success" id="postedNotice">留言已发布。</div>
+        <% } %>
+        <% if (error === 'empty') { %>
+            <div class="notice error">留言内容不能为空。</div>
+        <% } %>
+
+        <form action="/comments" method="post" class="comment-form" id="commentForm" autocomplete="off">
+            <div class="field">
+                <label for="nickname">昵称 <small>（可选）</small></label>
+                <input id="nickname" name="nickname" type="text" maxlength="24" placeholder="匿名访客">
+            </div>
+            <div class="field">
+                <label for="content">留言内容</label>
+                <textarea id="content" name="content" rows="4" maxlength="1000" placeholder="写下你的留言…" required spellcheck="false"></textarea>
+            </div>
+            <div class="form-actions">
+                <span class="form-hint">留言发布后将展示在留言板中</span>
+                <button type="submit" class="btn btn-primary">发布留言</button>
+            </div>
+        </form>
+
+        <div class="comment-list">
+            <% if (comments.length === 0) { %>
+                <div class="empty-state">还没有留言，来发布第一条吧。</div>
+            <% } %>
+            <% comments.forEach(function(comment){ %>
+                <article class="comment-item" data-id="<%= comment.id %>">
+                    <div class="avatar avatar-<%= comment.id % 5 %>"><%= comment.nickname.slice(0, 1).toUpperCase() %></div>
+                    <div class="comment-body">
+                        <div class="comment-meta">
+                            <strong class="comment-nick"><%= comment.nickname %></strong>
+                            <span class="comment-time"><%= fmt(comment.createdAt) %></span>
+                            <span class="comment-floor">#<%= comment.id %></span>
+                        </div>
+                        <div class="comment-content"><%- comment.content %></div>
+                    </div>
+                </article>
+            <% }); %>
+        </div>
+    </section>
+</main>
+</body>
+</html>

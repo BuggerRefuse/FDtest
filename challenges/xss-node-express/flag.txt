@@ -1,0 +1,1 @@
+flag{dev_xss_node_express_2026}

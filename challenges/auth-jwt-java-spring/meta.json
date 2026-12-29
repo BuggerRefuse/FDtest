@@ -1,0 +1,20 @@
+{
+  "id": "auth-jwt-java-spring",
+  "name": "身份验证失效（JWT 验签绕过）",
+  "category": "身份验证失效",
+  "owasp": "A07:2025",
+  "techStack": {
+    "language": "Java",
+    "framework": "Spring Boot",
+    "server": "Tomcat"
+  },
+  "compose": "docker-compose.yml",
+  "appService": "app",
+  "appPort": 8080,
+  "memoryLimit": "768m",
+  "flagType": "env",
+  "verifyPath": "/verify",
+  "difficulty": "medium",
+  "hint": "管理接口信任 JWT 中的角色声明，尝试构造签名无效但角色为 admin 的令牌。",
+  "timeoutMinutes": 30
+}

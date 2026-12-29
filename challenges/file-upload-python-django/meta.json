@@ -2,7 +2,7 @@
   "id": "file-upload-python-django",
   "name": "文件上传（Python/Django）",
   "category": "文件上传",
-  "owasp": "A04:2021",
+  "owasp": "A06:2025",
   "techStack": {
     "language": "Python",
     "framework": "Django",

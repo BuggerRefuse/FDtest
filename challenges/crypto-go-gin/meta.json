@@ -1,0 +1,20 @@
+{
+  "id": "crypto-go-gin",
+  "name": "加密机制失效（可预测密码重置令牌）",
+  "category": "加密机制失效",
+  "owasp": "A04:2025",
+  "techStack": {
+    "language": "Go",
+    "framework": "Gin",
+    "server": "Gin"
+  },
+  "compose": "docker-compose.yml",
+  "appService": "app",
+  "appPort": 8080,
+  "memoryLimit": "128m",
+  "flagType": "env",
+  "verifyPath": "/verify",
+  "difficulty": "medium",
+  "hint": "重置令牌由较弱的随机数生成，尝试借助自己的令牌预测管理员的令牌。",
+  "timeoutMinutes": 30
+}

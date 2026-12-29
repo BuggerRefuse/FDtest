@@ -1,0 +1,29 @@
+<%- include('partials/header', { active: 'inbox', pageTitle: '回调收件箱' }) %>
+
+<section class="panel-card">
+    <div class="panel-head">
+        <div>
+            <h1>回调收件箱</h1>
+        </div>
+        <a href="/inbox" class="btn btn-ghost">刷新</a>
+    </div>
+
+    <% if (items.length === 0) { %>
+        <div class="empty-state">暂无记录。</div>
+    <% } else { %>
+        <div class="callback-list">
+            <% items.forEach(function(item){ %>
+                <article class="callback-item">
+                    <div class="callback-meta">
+                        <span class="callback-id">#<%= item.id %></span>
+                        <span><%= fmt(item.createdAt) %></span>
+                        <span>来源 IP：<%= item.ip %></span>
+                    </div>
+                    <pre class="callback-data"><%= item.data %></pre>
+                </article>
+            <% }); %>
+        </div>
+    <% } %>
+</section>
+
+<%- include('partials/footer') %>

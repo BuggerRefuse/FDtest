@@ -2,7 +2,7 @@
   "id": "idor-java-spring",
   "name": "越权 IDOR（Spring Boot）",
   "category": "越权",
-  "owasp": "A01:2021",
+  "owasp": "A01:2025",
   "techStack": {
     "language": "Java",
     "framework": "Spring Boot",

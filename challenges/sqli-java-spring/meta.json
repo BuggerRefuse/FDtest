@@ -15,6 +15,6 @@
   "flagType": "env",
   "verifyPath": "/verify",
   "difficulty": "easy",
-  "hint": "登录入口的参数可能直接拼进了数据库查询，尝试通过输入构造条件绕过后台校验。",
+  "hint": "登录表单和资产查询都对输入做了不安全的数据库处理，尝试通过 SQL 注入读取系统中的隐藏数据。",
   "timeoutMinutes": 30
 }

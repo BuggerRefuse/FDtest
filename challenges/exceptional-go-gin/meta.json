@@ -1,0 +1,20 @@
+{
+  "id": "exceptional-go-gin",
+  "name": "异常条件处理不当（失败开放）",
+  "category": "异常条件处理不当",
+  "owasp": "A10:2025",
+  "techStack": {
+    "language": "Go",
+    "framework": "Gin",
+    "server": "Gin"
+  },
+  "compose": "docker-compose.yml",
+  "appService": "app",
+  "appPort": 8080,
+  "memoryLimit": "128m",
+  "flagType": "env",
+  "verifyPath": "/verify",
+  "difficulty": "medium",
+  "hint": "任务查询接口在参数非法时没有立即失败，尝试提交非数字任务编号。",
+  "timeoutMinutes": 30
+}
