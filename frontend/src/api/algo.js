@@ -3,7 +3,7 @@ import { ElMessage } from 'element-plus'
 
 const algoHttp = axios.create({
   baseURL: '/algo',
-  timeout: 15000
+  timeout: 180000
 })
 
 algoHttp.interceptors.request.use((config) => {
