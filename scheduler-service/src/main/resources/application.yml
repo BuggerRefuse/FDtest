@@ -4,6 +4,13 @@ server:
 spring:
   application:
     name: fdtest-scheduler-service
+  # 调度器只做实例反向代理，自身不接收文件上传。
+  # 若保留 Spring 的 multipart 自动解析，Servlet 容器会在进入 Controller 前
+  # 把 multipart/form-data 的请求流读走，导致代理转发出去的上传请求体为空
+  # （靶场表现为 POST /upload/ 返回 400「请选择要上传的文件」）。
+  servlet:
+    multipart:
+      enabled: false
 
 app:
   scheduler:
