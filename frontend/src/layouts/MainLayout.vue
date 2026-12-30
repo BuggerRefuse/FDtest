@@ -2,8 +2,8 @@
   <el-container class="layout">
     <el-aside :width="collapsed ? '64px' : '220px'" class="aside">
       <div class="brand" @click="router.push('/')">
-        <span class="brand-mark">FD</span>
-        <span v-if="!collapsed" class="brand-text">FDtest 安全实训平台</span>
+        <span class="brand-mark">MR</span>
+        <span v-if="!collapsed" class="brand-text">镜界MirrorRange</span>
       </div>
       <el-menu
         :default-active="route.path"

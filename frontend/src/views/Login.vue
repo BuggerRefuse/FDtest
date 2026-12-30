@@ -1,7 +1,7 @@
 <template>
   <div class="auth-page">
     <el-card class="auth-card" shadow="always">
-      <h2 class="auth-title">FDtest 安全实训平台</h2>
+      <h2 class="auth-title">镜界MirrorRange</h2>
       <p class="auth-subtitle">Interactive Web Security Lab</p>
 
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @keyup.enter="submit">
