@@ -3,7 +3,7 @@ import { ElMessage } from 'element-plus'
 
 const http = axios.create({
   baseURL: '/api',
-  timeout: 15000
+  timeout: 180000
 })
 
 http.interceptors.request.use((config) => {
