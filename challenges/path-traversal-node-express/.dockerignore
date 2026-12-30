@@ -1,0 +1,10 @@
+# 构建上下文只需要应用源码、入口脚本、Nginx 配置与开发默认 flag。
+.git
+.gitignore
+.env
+*.log
+src/node_modules
+/docs
+/scripts
+/README.md
+/docker-compose.yml

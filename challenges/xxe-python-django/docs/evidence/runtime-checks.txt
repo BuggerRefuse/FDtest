@@ -1,0 +1,105 @@
+**********************
+Windows PowerShell 脚本开始
+开始时间: 20261229214402
+用户名: DESKTOP-O7EAP7L\吴江涛
+RunAs 用户: DESKTOP-O7EAP7L\吴江涛
+配置名称:
+计算机: DESKTOP-O7EAP7L (Microsoft Windows NT 10.0.26300.0)
+主机应用程序: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -NonInteractive -Command [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); $OutputEncoding = [System.Text.UTF8Encoding]::new($false); Set-Location 'C:\Users\吴江涛\Documents\Web安全靶场-题目A\challenges\xxe-python-django'; Start-Transcript -Path 'docs\evidence\runtime-checks.txt' -Force | Out-Null; Write-Output "=== runtime checks | $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz') ==="; Write-Output '--- tool versions ---'; docker version --format 'Docker Engine {{.Server.Version}}'; docker compose version; python --version; & 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' --version 2>$null | Select-Object -First 1; Write-Output '--- compose config ---'; docker compose -p cns-xxe config -q; Write-Output "COMPOSE_CONFIG_EXIT=$LASTEXITCODE"; Write-Output '--- container ps ---'; docker compose -p cns-xxe ps; Write-Output '--- image ---'; docker images --format '{{.Repository}}:{{.Tag}} id={{.ID}} size={{.Size}}' | Select-String 'xxe'; Write-Output '--- container inspect summary ---'; docker inspect cns-xxe-app-1 --format 'name={{.Name}} image={{.Config.Image}} image_id={{.Image}} status={{.State.Status}} health={{.State.Health.Status}} user={{.Config.User}} mem={{.HostConfig.Memory}} nanoCpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}} restart={{.HostConfig.RestartPolicy.Name}} securityOpt={{json .HostConfig.SecurityOpt}} ports={{json .NetworkSettings.Ports}}'; Write-Output '--- processes ---'; docker top cns-xxe-app-1 -eo user,pid,ppid,args; Write-Output '--- pip freeze in image ---'; docker compose -p cns-xxe exec -T app python -m pip freeze; Write-Output '--- lxml parser probe in running image ---'; @'
+import lxml
+from lxml import etree
+print("lxml", lxml.__version__, "libxml2", etree.LIBXML_VERSION, "compiled", etree.LIBXML_COMPILED_VERSION)
+payload = b'<?xml version="1.0"?><!DOCTYPE invoice [<!ENTITY xxe SYSTEM "file:///app/flag">]><invoice><header><title>&xxe;</title></header></invoice>'
+for name, kwargs in {
+    "default": {},
+    "exploit_config": dict(resolve_entities=True, load_dtd=True, dtd_validation=False, no_network=True, huge_tree=False),
+    "safe_config": dict(resolve_entities=False, load_dtd=False, no_network=True),
+}.items():
+    try:
+        root = etree.fromstring(payload, parser=etree.XMLParser(**kwargs))
+        value = root.xpath("string(./header/title)")
+        print(name, "value_length=", len(value), "value=", repr(value))
+    except Exception as exc:
+        print(name, "error=", type(exc).__name__, str(exc).splitlines()[0])
+'@ | docker compose -p cns-xxe exec -T app python -; Write-Output '--- runtime user / flag / fallback / PID1 env / memory / static ---'; @'
+id
+python --version
+echo "flag_file:"
+ls -l /app/flag
+echo "private_dir:"
+ls -la /app/private
+echo "root_flag_txt_should_be_absent:"
+ls -l /app/flag.txt 2>&1 || true
+echo "stat:"
+stat -c 'mode=%a owner=%U:%G path=%n' /app /app/flag /app/private /app/staticfiles
+echo "fallback_file_count:"
+find /app/private -maxdepth 1 -type f -print | wc -l
+echo "pid1_flag_env:"
+tr '\000' '\n' < /proc/1/environ | grep '^FLAG=' || echo NONE
+echo "memory_peak_bytes=$(cat /sys/fs/cgroup/memory.peak 2>/dev/null)"
+echo "memory_current_bytes=$(cat /sys/fs/cgroup/memory.current 2>/dev/null)"
+cat /sys/fs/cgroup/memory.events 2>/dev/null
+echo "static_files:"
+find /app/staticfiles -maxdepth 3 -type f -printf '%m %u:%g %s %p\n'
+'@ | docker compose -p cns-xxe exec -T app sh; Write-Output '--- gunicorn logs: flag scan and tail ---'; $log = (docker compose -p cns-xxe logs --no-color 2>&1 | Out-String); $matches = [regex]::Matches($log, 'flag\{[^}\r\n]+\}'); Write-Output "LOG_FLAG_MATCHES=$($matches.Count)"; ($log -split "`r?`n" | Where-Object { $_ -match '\[entrypoint\]|\[INFO\]|HTTP/1\.1' } | Select-Object -Last 8); Write-Output '--- HTTP checks ---'; foreach ($path in @('/healthz','/flag','/app/flag','/static/flag','/static/billing/style.css','/static/billing/favicon.svg')) { & curl.exe -sS -o NUL -w "$path => HTTP %{http_code} content_type=%{content_type} bytes=%{size_download}`n" "http://127.0.0.1:18010$path" }; $wrong = @{ flag = 'flag{wrong_value_for_check}' } | ConvertTo-Json -Compress; $right = @{ flag = 'flag{dev_xxe_python_django_2026}' } | ConvertTo-Json -Compress; Write-Output "verify wrong => $((Invoke-WebRequest -Method Post -Uri 'http://127.0.0.1:18010/verify' -ContentType 'application/json' -Body $wrong -UseBasicParsing).Content)"; Write-Output "verify correct => $((Invoke-WebRequest -Method Post -Uri 'http://127.0.0.1:18010/verify' -ContentType 'application/json' -Body $right -UseBasicParsing).Content)"; Write-Output '--- build log excerpts ---'; Select-String -Path 'docs\evidence\build-output.txt' -Pattern 'Successfully installed|static files copied|naming to docker.io' -Encoding UTF8 | ForEach-Object { $_.Line.Trim() }; Stop-Transcript | Out-Null; Write-Output 'TRANSCRIPT_WRITTEN'; Write-Output '--- transcript checks ---'; $t = Get-Content -Raw -Encoding UTF8 'docs\evidence\runtime-checks.txt'; @('stat:','mode=400','fallback_file_count:','pid1_flag_env:','memory_peak_bytes=','static_files:','LOG_FLAG_MATCHES=0','STATIC_STALE') | ForEach-Object { "$_ => $($t.Contains($_))" }
+进程 ID: 77296
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== runtime checks | 2026-12-29 21:44:02 +08:00 ===
+--- tool versions ---
+
+
+
+Microsoft Edge 159.0.4402.78
+--- compose config ---
+
+COMPOSE_CONFIG_EXIT=0
+--- container ps ---
+
+--- image ---
+
+cns-range/xxe-python-django:latest id=05eeb9666b98 size=261MB
+--- container inspect summary ---
+
+--- processes ---
+
+--- pip freeze in image ---
+
+--- lxml parser probe in running image ---
+
+--- runtime user / flag / fallback / PID1 env / memory / static ---
+
+--- gunicorn logs: flag scan and tail ---
+LOG_FLAG_MATCHES=0
+app-1  | 192.168.0.1 - - [29/Dec/2026:21:43:47 +0800] "GET /flag HTTP/1.1" 404 179 "-" "curl/8.23.0"
+app-1  | 192.168.0.1 - - [29/Dec/2026:21:43:47 +0800] "GET /app/flag HTTP/1.1" 404 179 "-" "curl/8.23.0"
+app-1  | 192.168.0.1 - - [29/Dec/2026:21:43:47 +0800] "GET /static/flag HTTP/1.1" 404 179 "-" "curl/8.23.0"
+app-1  | 192.168.0.1 - - [29/Dec/2026:21:43:47 +0800] "POST /verify HTTP/1.1" 200 17 "-" "Mozilla/5.0 (Windows NT; Windows NT 10.0; zh-CN) WindowsPowerShell/5.1.26100.10248"
+app-1  | 192.168.0.1 - - [29/Dec/2026:21:43:47 +0800] "POST /verify HTTP/1.1" 200 16 "-" "Mozilla/5.0 (Windows NT; Windows NT 10.0; zh-CN) WindowsPowerShell/5.1.26100.10248"
+app-1  | 127.0.0.1 - - [29/Dec/2026:21:43:50 +0800] "GET /healthz HTTP/1.1" 200 38 "-" "Python-urllib/3.12"
+app-1  | 127.0.0.1 - - [29/Dec/2026:21:43:55 +0800] "GET /healthz HTTP/1.1" 200 38 "-" "Python-urllib/3.12"
+app-1  | 127.0.0.1 - - [29/Dec/2026:21:44:00 +0800] "GET /healthz HTTP/1.1" 200 38 "-" "Python-urllib/3.12"
+--- HTTP checks ---
+
+
+
+
+
+
+verify wrong => {"passed": false}
+verify correct => {"passed": true}
+--- build log excerpts ---
+#9 9.000 Successfully installed Django-5.2.20 asgiref-3.14.0 gunicorn-27.0.1 lxml-6.2.1 sqlparse-0.6.1 whitenoise-6.12.0
+#13 1.607 2 static files copied to '/app/staticfiles'.
+#14 naming to docker.io/cns-range/xxe-python-django:latest done
+**********************
+Windows PowerShell 脚本结束
+结束时间: 20261229214405
+**********************

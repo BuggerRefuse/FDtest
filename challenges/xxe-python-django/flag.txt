@@ -1,0 +1,1 @@
+flag{dev_xxe_python_django_2026}

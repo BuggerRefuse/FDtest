@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单 · 云订单中心</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+</head>
+<body class="orders-body" data-page="orders">
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="/orders" aria-label="云订单中心">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M7.3 18.6h9.5a4.45 4.45 0 0 0 .65-8.86 6.15 6.15 0 0 0-11.83 1.1 3.95 3.95 0 0 0 1.68 7.76Z"
+                          fill="currentColor"/>
+                </svg>
+            </span>
+            <span class="brand-name">云订单中心</span>
+        </a>
+
+        <div class="topbar-actions">
+            <div class="user-chip" title="当前登录账户">
+                <span class="avatar" id="user-avatar" aria-hidden="true">·</span>
+                <span class="user-copy">
+                    <strong id="user-display-name">加载中…</strong>
+                    <small id="user-username">—</small>
+                </span>
+            </div>
+            <form class="logout-form" action="/logout" method="post">
+                <button class="btn ghost small" type="submit">退出登录</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<main class="orders-main">
+    <section class="orders-hero">
+        <div>
+            <span class="eyebrow">ORDER OVERVIEW</span>
+            <h1>我的订单</h1>
+            <p>查看账户下的云服务订单与续费记录，掌握每一笔服务的进度。</p>
+        </div>
+        <div class="hero-date" aria-label="当前日期">
+            <span class="hero-date-dot" aria-hidden="true"></span>
+            <span id="today-label">—</span>
+        </div>
+    </section>
+
+    <section class="stats-grid" aria-label="订单概览">
+        <article class="stat-card">
+            <span class="stat-icon blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 3h12l2 4v14H4V7l2-4Z"/>
+                    <path d="M4 7h16M9 11h6M9 15h4"/>
+                </svg>
+            </span>
+            <div class="stat-copy">
+                <span class="stat-label">全部订单</span>
+                <div class="stat-value"><strong id="stat-total">—</strong><span>笔</span></div>
+            </div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="8.5"/>
+                    <path d="M12 7.5V12l3 2"/>
+                </svg>
+            </span>
+            <div class="stat-copy">
+                <span class="stat-label">进行中的订单</span>
+                <div class="stat-value"><strong id="stat-active">—</strong><span>笔</span></div>
+            </div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3.5" y="5.5" width="17" height="13" rx="3"/>
+                    <path d="M3.5 10h17M7 14.5h3.5"/>
+                </svg>
+            </span>
+            <div class="stat-copy">
+                <span class="stat-label">累计订单金额</span>
+                <div class="stat-value"><strong id="stat-amount">—</strong></div>
+            </div>
+        </article>
+    </section>
+
+    <section class="orders-panel" aria-labelledby="orders-list-title">
+        <div class="panel-head">
+            <div>
+                <h2 id="orders-list-title">订单列表</h2>
+                <p id="order-count-note">正在获取订单信息…</p>
+            </div>
+            <button id="refresh-button" class="btn outline small" type="button">
+                <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 11a8 8 0 1 0-2.3 6.1M20 4.5V11h-6.5"/>
+                </svg>
+                <span id="refresh-label">刷新</span>
+            </button>
+        </div>
+
+        <div id="orders-alert" class="alert" role="alert" hidden></div>
+
+        <div id="orders-loading" class="loading-state" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>正在加载订单…</span>
+        </div>
+
+        <div id="orders-empty" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 8.5 12 4l8 4.5V17l-8 4-8-4V8.5Z"/>
+                    <path d="M4 8.5 12 13l8-4.5M12 13v8"/>
+                </svg>
+            </span>
+            <strong>暂无订单</strong>
+            <p>当前账户下还没有订单记录，稍后再来看看。</p>
+        </div>
+
+        <div id="orders-table-wrap" class="table-wrap" hidden>
+            <table class="orders-table" aria-label="我的订单列表">
+                <thead>
+                <tr>
+                    <th scope="col">订单编号</th>
+                    <th scope="col">产品 / 服务</th>
+                    <th scope="col">订单金额</th>
+                    <th scope="col">下单日期</th>
+                    <th scope="col">状态</th>
+                    <th scope="col" class="col-action">操作</th>
+                </tr>
+                </thead>
+                <tbody id="orders-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <p class="page-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11v5M12 7.6v.2"/>
+        </svg>
+        <span>如需变更订单或开具发票，请联系您的客户经理。</span>
+    </p>
+</main>
+
+<footer class="footer">云订单中心 · 企业服务门户</footer>
+
+<div id="detail-overlay" class="detail-overlay" hidden>
+    <section id="detail-dialog" class="detail-dialog" role="dialog" aria-modal="true"
+             aria-labelledby="detail-title" tabindex="-1">
+        <div class="detail-header">
+            <div>
+                <span class="eyebrow">ORDER DETAIL</span>
+                <h2 id="detail-title">订单详情</h2>
+            </div>
+            <button id="detail-close" class="icon-button" type="button" aria-label="关闭订单详情">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                     stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="detail-body">
+            <div id="detail-loading" class="loading-state" role="status" aria-live="polite">
+                <span class="spinner" aria-hidden="true"></span>
+                <span>正在加载订单详情…</span>
+            </div>
+            <div id="detail-alert" class="alert" role="alert" hidden></div>
+            <div id="detail-content" hidden>
+                <div class="detail-summary">
+                    <div>
+                        <span class="detail-order-no" id="detail-order-no"></span>
+                        <h3 id="detail-product"></h3>
+                        <p id="detail-plan"></p>
+                    </div>
+                    <span class="status-pill" id="detail-status"></span>
+                </div>
+
+                <div class="detail-amount-row">
+                    <span>订单金额</span>
+                    <strong id="detail-amount"></strong>
+                </div>
+
+                <dl class="detail-grid">
+                    <div>
+                        <dt>下单日期</dt>
+                        <dd id="detail-date"></dd>
+                    </div>
+                    <div>
+                        <dt>客户名称</dt>
+                        <dd id="detail-customer"></dd>
+                    </div>
+                    <div>
+                        <dt>所属企业</dt>
+                        <dd id="detail-company"></dd>
+                    </div>
+                    <div>
+                        <dt>联系电话</dt>
+                        <dd id="detail-phone"></dd>
+                    </div>
+                </dl>
+
+                <div class="detail-remark">
+                    <div class="detail-remark-label">订单备注</div>
+                    <p id="detail-remark"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<noscript>
+    <div class="noscript">此页面需要启用 JavaScript 才能加载订单信息。</div>
+</noscript>
+</body>
+</html>

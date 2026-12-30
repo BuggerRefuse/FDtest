@@ -1,0 +1,1 @@
+flag{dev_auth_jwt_java_spring_2026}

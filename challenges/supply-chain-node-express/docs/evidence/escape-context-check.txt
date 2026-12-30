@@ -1,0 +1,12 @@
+=== post-exploit host process context check (manual probe on final image) ===
+instance=http://127.0.0.1:18011  project=cns-supply-chain  container=cns-supply-chain-app-1
+method=POST /api/run with a Promise[@@species] escape payload that reports presence of host process.env.FLAG and pid/uid
+
+HTTP 200  ok=true  durationMs=235
+host process.env.FLAG is undefined
+host pid 1, uid 10001
+
+note:
+- The application loads FLAG from its environment at startup and deletes it from process.env; /verify uses the in-memory constant.
+- The escaped code runs inside the Node server process (PID 1) as uid 10001, which is the intended teaching behavior.
+- This probe only checks whether process.env.FLAG is still set; the real flag is read from /app/flag (mode 0600) by the exploit.

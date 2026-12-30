@@ -1,0 +1,16 @@
+[PASS] Edge renders the light login page with two-column CSS layout | title=登录 · 云订单中心 cssRules=187 layout=grid
+[PASS] login page shows demo account and has no horizontal overflow at 1440px | brand=云订单中心 demo=alice / alice123 scroll=1440/1440
+[SHOT] 01-login.png (531918 bytes)
+[PASS] app.js demo-fill interaction works in the real browser | username=alice passwordFilled=true
+[PASS] browser form login loads Alice's orders via JS and renders the data table | rows=2 ids=1001,1002 user=林晓雨 (@alice)
+[PASS] order statistics, CSS theme and responsive width render correctly | total=2 active=1 amount=¥1,748.00 cssRules=187
+[SHOT] 02-alice-orders.png (125126 bytes)
+[PASS] clicking '查看详情' opens Alice's own order 1001 in the styled modal | orderNo=YD-2026-1001 hash=#order-1001 customer=林晓雨
+[PASS] browser deep-link with Alice's session displays Bob's order 1003 after a full reload | hash=#order-1003 navType=reload orderNo=YD-2026-1003 customer=周明远
+[PASS] browser modal displays the runtime flag from Bob's private remark | extracted=flag{dev_idor_java_spring_2026} remarkLength=68
+[PASS] IDOR modal uses the styled dialog and does not overflow horizontally | dialog=rgb(255, 255, 255)/22px scroll=1440/1440
+[SHOT] 03-idor-bob-order.png (133097 bytes)
+[PASS] clicking 退出登录 returns to the styled login page and displays the logged-out notice | path=/?error=loggedout alert=您已退出登录，期待您的下次访问。 cssRules=187
+[PASS] Edge console, CSP and network diagnostics are clean for all UI flows | 0 console/CSP/network errors
+=== EDGE RESULT: 11/11 checks passed, 0 failed ===
+[INFO] Edg/159.0.4402.78

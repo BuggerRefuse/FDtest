@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>衡云报表 · 报表脚本工作台</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="/" aria-label="衡云报表首页">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" role="img">
+            <rect x="4.6" y="12.2" width="3.2" height="7.2" rx="1.1" fill="currentColor"/>
+            <rect x="10.4" y="8.2" width="3.2" height="11.2" rx="1.1" fill="currentColor"/>
+            <rect x="16.2" y="4.6" width="3.2" height="14.8" rx="1.1" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <strong>衡云报表</strong>
+          <small>HENGYUN REPORTS</small>
+        </span>
+      </a>
+      <div class="topbar__right">
+        <span class="topbar__workspace">自动化报表 · 工作区</span>
+        <span class="avatar" aria-hidden="true">数</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>REPORT AUTOMATION</p>
+        <h1>报表脚本工作台</h1>
+        <p class="hero__lede">用 JavaScript 编写取数、聚合与格式化逻辑，把重复的报表整理工作交给脚本，快速预览每一次输出。</p>
+        <div class="hero__features">
+          <div class="feature">
+            <span class="feature__icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h7l3 3v10H5z"/><path d="M12 3.5v3h3M7.5 10h5M7.5 13h3.5"/></svg>
+            </span>
+            <div><strong>模板起步</strong><span>销售日报、渠道汇总等常用脚本</span></div>
+          </div>
+          <div class="feature">
+            <span class="feature__icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h12M4 10h8M4 14.5h5"/><path d="M13.5 12.5l2 2 2.5-3"/></svg>
+            </span>
+            <div><strong>即时预览</strong><span>标准输出、返回值与错误分区展示</span></div>
+          </div>
+          <div class="feature">
+            <span class="feature__icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.2"/><path d="M10 6.6V10l2.3 1.5"/></svg>
+            </span>
+            <div><strong>独立会话</strong><span>每次运行使用全新的执行上下文</span></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero__panel" aria-label="运行环境">
+        <div class="panel__head"><span class="panel__dot" aria-hidden="true"></span>运行环境</div>
+        <dl class="env-list">
+          <div><dt>执行引擎</dt><dd>Node.js 20 · JavaScript</dd></div>
+          <div><dt>单次时限</dt><dd>3 秒</dd></div>
+          <div><dt>输出通道</dt><dd>stdout / result / error</dd></div>
+        </dl>
+        <p class="panel__note">每次运行使用独立的执行上下文，脚本之间互不影响。</p>
+      </aside>
+    </section>
+
+    <section class="workspace" id="workspace" aria-label="脚本工作区">
+      <article class="card editor">
+        <header class="card__head">
+          <div class="card__title">
+            <h2>脚本编辑器</h2>
+            <p>选择模板或直接编写脚本，点击运行查看结果。</p>
+          </div>
+          <span class="card__tag">report-script.js</span>
+        </header>
+
+        <div class="templates" role="group" aria-label="脚本模板">
+          <span class="templates__label">模板</span>
+          <button class="chip is-active" type="button" data-template="sales" aria-pressed="true">销售日报</button>
+          <button class="chip" type="button" data-template="channel" aria-pressed="false">渠道汇总</button>
+          <button class="chip" type="button" data-template="format" aria-pressed="false">格式化输出</button>
+          <button class="chip" type="button" data-template="calc" aria-pressed="false">表达式计算</button>
+        </div>
+
+        <div class="editor__frame">
+          <div class="editor__bar">
+            <span class="editor__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="editor__file">report-script.js</span>
+            <span class="editor__lang">JavaScript</span>
+          </div>
+          <textarea id="script" class="editor__input" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft" aria-label="报表脚本">// 销售日报：按渠道汇总订单金额
+const orders = [
+  { channel: '线上商城', amount: 12800 },
+  { channel: '线下门店', amount: 9600 },
+  { channel: '分销渠道', amount: 5400 },
+  { channel: '线上商城', amount: 3200 }
+];
+
+const summary = {};
+for (const { channel, amount } of orders) {
+  summary[channel] = (summary[channel] || 0) + amount;
+}
+console.log('订单笔数：' + orders.length);
+for (const key in summary) {
+  const amount = summary[key].toLocaleString('zh-CN');
+  console.log(key + '：￥' + amount);
+}
+const total = Object.values(summary).reduce((a, b) => a + b, 0);
+console.log('合计：￥' + total.toLocaleString('zh-CN'));
+total;</textarea>
+        </div>
+
+        <footer class="editor__foot">
+          <span class="kbd-tip"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd> 运行</span>
+          <button id="runBtn" class="run-btn" type="button">
+            <span class="run-btn__spinner" aria-hidden="true"></span>
+            <svg class="run-btn__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.8 4.9v10.2L15 10 6.8 4.9Z" fill="currentColor"/></svg>
+            <span class="run-btn__label">运行脚本</span>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card result" aria-label="运行结果">
+        <header class="card__head">
+          <div class="card__title">
+            <h2>运行结果</h2>
+            <p>查看标准输出、返回值与错误信息。</p>
+          </div>
+          <span id="statusBadge" class="status is-idle">等待运行</span>
+        </header>
+
+        <div class="result__meta">
+          <div><span>耗时</span><strong id="metaDuration">—</strong></div>
+          <div><span>输出行数</span><strong id="metaCount">—</strong></div>
+          <div><span>最近运行</span><strong id="metaTime">—</strong></div>
+        </div>
+
+        <section class="block block--output">
+          <header class="block__head"><h3>标准输出</h3><span>stdout</span></header>
+          <pre id="output" class="block__body block__body--console is-placeholder" aria-live="polite">运行脚本后，console.log 的输出会显示在这里。</pre>
+        </section>
+
+        <section class="block">
+          <header class="block__head"><h3>返回值</h3><span>result</span></header>
+          <pre id="result" class="block__body block__body--result is-placeholder">—</pre>
+        </section>
+
+        <section class="block block--error" id="errorBlock" hidden>
+          <header class="block__head"><h3>错误信息</h3><span>error</span></header>
+          <pre id="error" class="block__body block__body--error"></pre>
+        </section>
+
+        <footer class="result__foot">
+          <span>输出上限 200 行 · 16,000 字符</span>
+          <span>独立执行上下文</span>
+        </footer>
+      </article>
+    </section>
+
+    <section class="guide" aria-label="运行说明">
+      <div class="guide__card">
+        <h2>运行说明</h2>
+        <ul class="guide__list">
+          <li>
+            <span class="guide__num" aria-hidden="true">01</span>
+            <div><strong>控制台输出</strong><p>console.log、info、warn、error 的内容会写入「标准输出」，多个参数以空格拼接。</p></div>
+          </li>
+          <li>
+            <span class="guide__num" aria-hidden="true">02</span>
+            <div><strong>返回值</strong><p>脚本最后一个表达式的值会显示在「返回值」，对象和数组以 JSON 展示。</p></div>
+          </li>
+          <li>
+            <span class="guide__num" aria-hidden="true">03</span>
+            <div><strong>运行时限</strong><p>单次运行最长 3 秒，超时会被终止并给出错误提示。</p></div>
+          </li>
+        </ul>
+      </div>
+      <div class="guide__card">
+        <h2>常用场景</h2>
+        <div class="usecase-list">
+          <div class="usecase"><span>日报</span><p>按渠道或区域汇总订单金额，生成可直接分享的经营摘要。</p></div>
+          <div class="usecase"><span>对账</span><p>比较订单与流水，标记金额不一致的记录。</p></div>
+          <div class="usecase"><span>指标</span><p>计算毛利率、客单价等指标，快速验证统计口径。</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>© 2026 衡云报表 · 自动化报表工作台</span>
+      <span>内部工作区 · 脚本仅在本工作台内运行</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

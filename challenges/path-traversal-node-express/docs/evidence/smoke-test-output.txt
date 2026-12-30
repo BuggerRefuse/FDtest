@@ -1,0 +1,40 @@
+=== path-traversal-node-express smoke test | base=http://127.0.0.1:18009 ===
+[INFO] expected flag supplied: flag{dev_path_traversal_node_express_2026}
+[PASS] healthz returns 200 with status UP | HTTP 200 {"status":"UP","app":"UP","service":"dochub"}
+[PASS] healthz response does not leak the flag | no flag pattern in health JSON
+[PASS] home page renders the DocHub document center | HTTP 200 bytes=14033
+[PASS] home page lists all three public documents with download links | cards=3 names=product-manual.md,training-guide.txt,quarterly-report.txt
+[PASS] home page contains no challenge hints, flag form or verify entry | only DocHub branding, navigation-free hero and document cards are rendered
+[PASS] home page does not contain the flag | no flag pattern in HTML
+[PASS] stylesheet loads with CSS content type and light theme rules | HTTP 200 content-type=text/css; charset=UTF-8 bytes=17734
+[PASS] favicon loads as SVG | HTTP 200 content-type=image/svg+xml
+[PASS] Nginx adds baseline security headers and hides X-Powered-By | csp=present nosniff=nosniff frame=DENY
+[PASS] product-manual.md downloads with correct type, attachment header and content | HTTP 200 content-type=text/markdown; charset=utf-8 disposition=attachment; filename="product-manual.md" bytes=3999
+[PASS] training-guide.txt downloads with correct type, attachment header and content | HTTP 200 content-type=text/plain; charset=utf-8 disposition=attachment; filename="training-guide.txt" bytes=3861
+[PASS] quarterly-report.txt downloads with correct type, attachment header and content | HTTP 200 content-type=text/plain; charset=utf-8 disposition=attachment; filename="quarterly-report.txt" bytes=3597
+[PASS] public documents do not contain the flag | 3 public documents scanned
+[PASS] nonexistent document returns a friendly 404 page without internals | HTTP 404 bytes=2211
+[PASS] missing file parameter returns 400 | HTTP 400
+[PASS] empty file parameter returns 400 | HTTP 400
+[PASS] non-string file parameter returns 400 | HTTP 400 (array parameter file[]=...)
+[PASS] flag is not reachable via direct URL or static paths | /flag=404, /flag.txt=404, /app/flag=404, /static/flag=404, /static/flag.txt=404, /docs/flag=404
+[PASS] public documents are not exposed as static files | /docs/product-manual.md=404, /static/docs/product-manual.md=404, /static/product-manual.md=404
+[PASS] ../flag traversal returns the runtime flag | HTTP 200 flag=flag{dev_path_traversal_node_express_2026}
+[PASS] URL-encoded traversal ..%2Fflag returns the same flag | HTTP 200 flag=flag{dev_path_traversal_node_express_2026}
+[PASS] URL-encoded traversal %2e%2e%2fflag returns the same flag | HTTP 200 flag=flag{dev_path_traversal_node_express_2026}
+[PASS] absolute path /app/flag is also readable (path.resolve behavior) | HTTP 200 flag=flag{dev_path_traversal_node_express_2026}
+[PASS] traversed flag is returned as an attachment named flag | content-type=application/octet-stream disposition=attachment; filename="flag" bytes=42
+[PASS] double-encoded traversal is not decoded twice (negative control) | HTTP 404 (single URL decoding only)
+[PASS] extracted flag matches the expected value | expected=flag{dev_path_traversal_node_express_2026} extracted=flag{dev_path_traversal_node_express_2026}
+[PASS] /verify accepts the flag extracted through traversal | HTTP 200 {"passed":true}
+[PASS] /verify rejects a wrong flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects a missing flag field | HTTP 200 {"passed":false}
+[PASS] /verify rejects an empty flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects non-string flag values | number/array/object -> [(200, False), (200, False), (200, False)]
+[PASS] /verify treats malformed JSON as not passed | HTTP 200 {"passed":false}
+[PASS] /verify ignores a non-JSON body and does not pass | HTTP 200 {"passed":false}
+[PASS] /verify responses never echo the flag | 9 verification responses scanned; only passed booleans returned
+[PASS] home page still renders after exploit and failed requests | HTTP 200
+[PASS] public downloads still work after traversal | HTTP 200 bytes=3999
+[PASS] service remains healthy after malformed and traversal requests | HTTP 200 {"status":"UP","app":"UP","service":"dochub"}
+=== RESULT: 37/37 checks passed, 0 failed ===

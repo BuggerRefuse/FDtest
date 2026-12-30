@@ -1,0 +1,52 @@
+server:
+  port: 8080
+  shutdown: graceful
+  tomcat:
+    threads:
+      max: 48
+      min-spare: 4
+    max-connections: 256
+    accept-count: 64
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+
+spring:
+  application:
+    name: cloud-order-center
+  main:
+    banner-mode: "off"
+  lifecycle:
+    timeout-per-shutdown-phase: 15s
+  datasource:
+    # Self-contained in-memory H2. Data is seeded on every start; no external database is required.
+    url: jdbc:h2:mem:ordercenter;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+    hikari:
+      pool-name: OrderCenterPool
+      maximum-pool-size: 4
+      minimum-idle: 1
+  h2:
+    console:
+      enabled: false
+
+app:
+  # entrypoint.sh writes the runtime FLAG here (mode 0600, owned by uid 10001) and unsets FLAG.
+  flag-file: ${APP_FLAG_FILE:/app/flag}
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: WARN
+    org.apache.catalina: WARN

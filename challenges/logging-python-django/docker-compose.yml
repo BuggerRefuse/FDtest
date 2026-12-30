@@ -1,0 +1,39 @@
+# 场景 14：安全日志与警报失效（Python 3.12 / Django 5.2 LTS / Gunicorn）
+# 统一入口：调度器用 docker compose -p <project> up/down，并通过环境变量 FLAG 注入每实例独立 flag。
+# 本文件不固定 container_name，便于用不同项目名并发启动多个实例。
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cns-range/logging-python-django:latest
+    ports:
+      # 本地开发默认 8000；可用 HOST_PORT 覆盖宿主端口（HOST_PORT=0 由 Docker 随机分配）
+      - "${HOST_PORT:-8000}:8000"
+    environment:
+      # 生产由调度器注入唯一值；未注入时使用开发默认 flag（与 flag.txt 一致）
+      FLAG: "${FLAG:-flag{dev_logging_python_django_2026}}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-aegisdesk-local-demo-only-change-me}"
+      # 管理员应急恢复 PIN（4 位数字）；可由调度器为每个实例注入不同值
+      RECOVERY_PIN: "${RECOVERY_PIN:-7325}"
+      # 审计日志与失败计数保存在进程内存中，默认单 worker 多线程以保证 /audit/ 视图一致
+      GUNICORN_WORKERS: "${GUNICORN_WORKERS:-1}"
+      GUNICORN_THREADS: "${GUNICORN_THREADS:-4}"
+    user: "10001:10001"
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    stop_grace_period: 15s
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).read()"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s

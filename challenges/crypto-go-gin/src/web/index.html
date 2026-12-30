@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 · Polaris 账号中心</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='32' y='42' font-size='24' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EPL%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="login">
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/" aria-label="Polaris 账号中心首页">
+            <span class="brand-mark">PL</span>
+            <span class="brand-text">Polaris 账号中心<small>Polaris Identity</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+            <a class="active" href="/">登录</a>
+            <a href="/forgot">忘记密码</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container narrow">
+    <section class="panel card">
+        <span class="eyebrow">SIGN IN</span>
+        <h1>登录账号</h1>
+        <p class="subtitle">使用 Polaris 账号登录，查看站内信箱与账号信息。</p>
+
+        <form id="loginForm" class="form" autocomplete="off" novalidate>
+            <label for="username">账号</label>
+            <input id="username" name="username" type="text" maxlength="64" placeholder="例如 alice" spellcheck="false" autocomplete="username" required>
+
+            <label for="password">密码</label>
+            <input id="password" name="password" type="password" maxlength="128" placeholder="请输入密码" autocomplete="current-password" required>
+
+            <button type="submit" id="submitBtn" class="btn btn-primary btn-block">登录</button>
+        </form>
+
+        <div id="formMessage" class="notice error" role="alert" hidden></div>
+
+        <div class="hint-box">
+            <strong>演示账号</strong>
+            <span>普通成员：<code>alice</code> / <code>alice123456</code></span>
+            <span>管理员：<code>admin</code>（口令为随机生成，不在页面公布）</span>
+        </div>
+
+        <p class="form-links"><a href="/forgot">忘记密码？</a></p>
+    </section>
+</main>
+
+<footer class="site-footer">Polaris 账号中心 · 统一身份服务</footer>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

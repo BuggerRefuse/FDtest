@@ -1,0 +1,1 @@
+flag{dev_exceptional_go_gin_2026}

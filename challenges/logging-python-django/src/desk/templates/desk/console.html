@@ -1,0 +1,60 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>管理员控制台 · AegisDesk</title>
+    <link rel="icon" href="{% static 'desk/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'desk/style.css' %}">
+</head>
+<body data-page="console">
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/console/" aria-label="AegisDesk 管理员控制台">
+            <span class="brand-mark" aria-hidden="true">AD</span>
+            <span class="brand-text">AegisDesk 运维支持台<small>AegisDesk Service Desk</small></span>
+        </a>
+        <div class="user-box">
+            <a class="nav-link" href="/audit/">安全日志</a>
+            <span class="user-chip">管理员 · {{ admin_name }}</span>
+            <button type="button" id="logoutBtn" class="btn btn-ghost">退出登录</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <section class="panel card">
+        <span class="eyebrow">ADMIN CONSOLE</span>
+        <h1>管理员控制台</h1>
+        <p class="subtitle">当前会话由管理员应急恢复通道签发，仅用于核对实例状态与应急处置。</p>
+        <dl class="meta-grid">
+            <div class="meta-item"><dt>当前身份</dt><dd>管理员（{{ admin_name }}）</dd></div>
+            <div class="meta-item"><dt>会话签发方式</dt><dd>应急恢复 PIN</dd></div>
+            <div class="meta-item"><dt>会话有效期</dt><dd>30 分钟</dd></div>
+        </dl>
+    </section>
+
+    <section class="panel card">
+        <span class="eyebrow">INSTANCE SECRET</span>
+        <h2>实例 Flag</h2>
+        <p class="subtitle">仅管理员会话可见。请妥善保管该值，不要泄露给普通值班账号或写入工单。</p>
+        <div class="secret-box">
+            <span class="secret-label">实例 Flag</span>
+            <code id="flagValue" class="secret-value">正在读取…</code>
+        </div>
+        <div id="flagMessage" class="notice error" role="alert" hidden></div>
+    </section>
+
+    <section class="panel card">
+        <span class="eyebrow">AUDIT TRAIL</span>
+        <h2>安全日志与告警</h2>
+        <p class="subtitle">查看应急恢复操作记录、恢复 PIN 失败尝试统计与安全告警。</p>
+        <a class="btn btn-primary" href="/audit/">打开安全日志</a>
+    </section>
+</main>
+
+<footer class="site-footer">AegisDesk 运维支持台 · 内部 IT 服务</footer>
+<script src="{% static 'desk/app.js' %}" defer></script>
+</body>
+</html>

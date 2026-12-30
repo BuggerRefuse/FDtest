@@ -1,0 +1,12 @@
+﻿===== custom FLAG cross verification: A (cns-path-traversal, 18009) vs B (cns-path-traversal-custom, 18019) =====
+A expected FLAG: flag{dev_path_traversal_node_express_2026}
+B expected FLAG: flag{custom_path_traversal_instance_b_5e8a1f47}
+
+A GET /download?file=../flag -> flag{dev_path_traversal_node_express_2026}
+B GET /download?file=../flag -> flag{custom_path_traversal_instance_b_5e8a1f47}
+A POST /verify {flag: A dev flag} -> {"passed":true}
+B POST /verify {flag: A dev flag} -> {"passed":false}
+B POST /verify {flag: B custom flag} -> {"passed":true}
+A POST /verify {flag: B custom flag} -> {"passed":false}
+
+Interpretation: each instance only accepts its own injected flag; the traversal surface returns each instance's own runtime flag.

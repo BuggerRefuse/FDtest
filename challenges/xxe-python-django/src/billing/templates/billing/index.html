@@ -1,0 +1,299 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="票流电子发票工作台：上传或编辑 XML 发票报文，快速核对票面信息。">
+  <title>电子发票导入 · 票流</title>
+  <link rel="icon" href="{% static 'billing/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'billing/style.css' %}">
+</head>
+<body>
+  <div class="site-frame">
+    <header class="topbar">
+      <a class="brand" href="{% url 'index' %}" aria-label="票流首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M6.8 3.6h7.6l3.8 3.8v12.9H6.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14.2 3.8v4h3.8M9.6 11.6h5.6M9.6 15.2h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>票流</strong>
+          <small>电子发票工作台</small>
+        </span>
+      </a>
+      <div class="topbar-side">
+        <span class="workspace-pill"><span class="pulse-dot" aria-hidden="true"></span>财务工作台</span>
+        <span class="avatar" aria-hidden="true">财</span>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="page-head">
+        <div class="page-head-copy">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>INVOICE INTAKE</p>
+          <h1>电子发票导入</h1>
+          <p class="lede">上传或编辑 XML 发票报文，核对票面信息后完成导入。</p>
+        </div>
+        <div class="flow-badge" aria-label="从 XML 报文到票面预览">
+          <span class="flow-node">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M6 2.8h5.4L14.5 6v11.2H6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M11.3 3v3.2h3.1M8.3 9.7h4M8.3 12.6h2.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            XML 报文
+          </span>
+          <svg class="flow-arrow" viewBox="0 0 28 16" fill="none" aria-hidden="true">
+            <path d="M2 8h22M18.5 3.5 23 8l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="flow-node flow-node-active">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2.8" y="3.8" width="14.4" height="12.4" rx="2.4" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M6.2 8.2h7.6M6.2 11.4h4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            票面预览
+          </span>
+        </div>
+      </section>
+
+      {% if error %}
+      <div class="alert alert-error" role="alert">
+        <span class="alert-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 7.6v5.2M12 16.3v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="alert-copy">
+          <strong>导入未完成</strong>
+          <p>{{ error }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="workspace-grid">
+        <section class="card editor-card" aria-labelledby="editor-heading">
+          <div class="card-head">
+            <span class="step-badge" aria-hidden="true">01</span>
+            <div>
+              <h2 id="editor-heading">提交发票报文</h2>
+              <p>将发票 XML 粘贴到下方编辑框，或选择本地的 XML 文件。</p>
+            </div>
+          </div>
+
+          <form class="import-form" action="{% url 'import-invoice' %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="field">
+              <div class="field-top">
+                <label for="xml_text">发票 XML 报文</label>
+                <span class="field-meta">UTF-8 编码 · 最大 256 KB</span>
+              </div>
+              <textarea id="xml_text" name="xml_text" class="xml-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="editor-help">{{ xml_text }}</textarea>
+            </div>
+
+            <div class="upload-panel">
+              <div class="file-field">
+                <label for="invoice_file">或选择 XML 文件</label>
+                <input type="file" id="invoice_file" name="invoice_file" accept=".xml,text/xml,application/xml">
+              </div>
+              <p class="file-help" id="editor-help">同时提供文件与报文时，系统优先解析所选文件。</p>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">
+                解析并预览
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M3.5 10h12M11.5 6l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <a class="btn btn-ghost" href="{% url 'index' %}">恢复示例</a>
+              <span class="form-note">数据仅用于本次预览</span>
+            </div>
+          </form>
+        </section>
+
+        <aside class="card side-card" aria-labelledby="scope-heading">
+          <div class="side-head">
+            <span class="side-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M8 4.5h8a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 16 20.5H8A1.5 1.5 0 0 1 6.5 19V6A1.5 1.5 0 0 1 8 4.5Z" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M9.3 4.7V3.6h5.4v1.1M9.5 10h5M9.5 13.6h3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="scope-heading">解析范围</h2>
+              <p>自动识别以下票面信息</p>
+            </div>
+          </div>
+
+          <ul class="scope-list">
+            <li>
+              <span class="scope-no" aria-hidden="true">01</span>
+              <div>
+                <strong>票面信息</strong>
+                <span>发票抬头、发票号码、开票日期</span>
+              </div>
+            </li>
+            <li>
+              <span class="scope-no" aria-hidden="true">02</span>
+              <div>
+                <strong>交易双方</strong>
+                <span>购买方与销售方的名称、税号及地址</span>
+              </div>
+            </li>
+            <li>
+              <span class="scope-no" aria-hidden="true">03</span>
+              <div>
+                <strong>商品明细</strong>
+                <span>项目名称、规格、数量、单价与金额</span>
+              </div>
+            </li>
+            <li>
+              <span class="scope-no" aria-hidden="true">04</span>
+              <div>
+                <strong>金额汇总</strong>
+                <span>不含税金额、税额与价税合计</span>
+              </div>
+            </li>
+          </ul>
+
+          <div class="tip-box">
+            <span class="tip-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3.5a5.7 5.7 0 0 0-3.4 10.3c.6.5 1 1.2 1 2V16h4.8v-.2c0-.8.4-1.5 1-2A5.7 5.7 0 0 0 12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M9.9 19h4.2M10.6 21h2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <p><strong>示例已就绪</strong>编辑框中已预填一张完整的示例发票，点击「解析并预览」即可查看识别效果。</p>
+          </div>
+        </aside>
+      </div>
+
+      {% if invoice %}
+      <section class="card result-card" id="result" aria-labelledby="result-heading">
+        <div class="result-top">
+          <div class="result-heading">
+            <p class="eyebrow eyebrow-compact"><span class="eyebrow-line" aria-hidden="true"></span>IMPORT PREVIEW</p>
+            <h2 id="result-heading">发票预览</h2>
+          </div>
+          <div class="result-meta">
+            <span class="status-chip">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.6"/>
+                <path d="m6.3 10.2 2.4 2.4 5-5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              解析成功
+            </span>
+            <span class="source-chip">来源：{{ source_label }}{% if source_detail %} · {{ source_detail }}{% endif %}</span>
+          </div>
+        </div>
+
+        <article class="invoice-sheet">
+          <header class="invoice-sheet-head">
+            <div class="invoice-identity">
+              <span class="doc-label">发票抬头</span>
+              <h3 class="invoice-title" data-field="invoice-title">{{ invoice.title }}</h3>
+              <div class="invoice-meta-row">
+                <span><span class="meta-label">发票号码</span><strong>{{ invoice.number }}</strong></span>
+                <span class="meta-dot" aria-hidden="true"></span>
+                <span><span class="meta-label">开票日期</span><strong>{{ invoice.issue_date }}</strong></span>
+              </div>
+            </div>
+            <div class="invoice-total">
+              <span class="doc-label">价税合计</span>
+              <strong class="total-amount">{{ invoice.total_amount }}</strong>
+              <span class="currency-chip">{{ invoice.currency }}</span>
+            </div>
+          </header>
+
+          <div class="party-grid">
+            <section class="party party-buyer" aria-labelledby="buyer-heading">
+              <div class="party-head">
+                <span class="party-role" id="buyer-heading">购买方</span>
+                <span class="party-caption">购方信息</span>
+              </div>
+              <p class="party-name" data-field="buyer-name">{{ invoice.buyer_name }}</p>
+              <dl class="party-details">
+                <div><dt>纳税人识别号</dt><dd>{{ invoice.buyer_tax_id }}</dd></div>
+                <div><dt>地址</dt><dd>{{ invoice.buyer_address }}</dd></div>
+              </dl>
+            </section>
+            <section class="party party-seller" aria-labelledby="seller-heading">
+              <div class="party-head">
+                <span class="party-role" id="seller-heading">销售方</span>
+                <span class="party-caption">销方信息</span>
+              </div>
+              <p class="party-name">{{ invoice.seller_name }}</p>
+              <dl class="party-details">
+                <div><dt>纳税人识别号</dt><dd>{{ invoice.seller_tax_id }}</dd></div>
+              </dl>
+            </section>
+          </div>
+
+          <section class="items-section" aria-labelledby="items-heading">
+            <div class="section-heading">
+              <h4 id="items-heading">商品及服务明细</h4>
+              <span>共 {{ invoice.item_count }} 项</span>
+            </div>
+            <div class="table-wrap">
+              <table class="items-table">
+                <thead>
+                  <tr>
+                    <th scope="col">项目名称</th>
+                    <th scope="col">规格</th>
+                    <th scope="col" class="num">数量</th>
+                    <th scope="col" class="num">单价</th>
+                    <th scope="col" class="num">金额</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in invoice.items %}
+                  <tr>
+                    <td class="item-name">{{ item.name }}</td>
+                    <td>{{ item.specification }}</td>
+                    <td class="num">{{ item.quantity }}</td>
+                    <td class="num">{{ item.unit_price }}</td>
+                    <td class="num item-amount">{{ item.amount }}</td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td class="empty-row" colspan="5">该发票暂未包含商品明细。</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% if invoice.items_truncated %}
+            <p class="truncate-note">明细条目较多，当前仅展示前 50 项。</p>
+            {% endif %}
+          </section>
+
+          <footer class="summary-grid">
+            <div class="summary-item">
+              <span>不含税金额</span>
+              <strong>{{ invoice.amount_excluding_tax }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>税额</span>
+              <strong>{{ invoice.tax_amount }}</strong>
+            </div>
+            <div class="summary-item summary-item-total">
+              <span>价税合计</span>
+              <strong>{{ invoice.total_amount }}</strong>
+            </div>
+          </footer>
+        </article>
+      </section>
+      {% endif %}
+    </main>
+
+    <footer class="site-footer">
+      <span>票流 · 电子发票工作台</span>
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span>发票数据仅用于当前页面预览</span>
+    </footer>
+  </div>
+</body>
+</html>

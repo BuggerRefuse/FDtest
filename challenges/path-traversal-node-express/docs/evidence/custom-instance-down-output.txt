@@ -1,0 +1,7 @@
+ Container cns-path-traversal-custom-app-1 Stopping
+ Container cns-path-traversal-custom-app-1 Stopped
+ Container cns-path-traversal-custom-app-1 Removing
+ Container cns-path-traversal-custom-app-1 Removed
+ Network cns-path-traversal-custom_default Removing
+ Network cns-path-traversal-custom_default Removed
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS

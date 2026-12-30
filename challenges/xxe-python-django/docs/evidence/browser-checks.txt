@@ -1,0 +1,4 @@
+HOME_INFO={"title":"电子发票导入 · 票流","path":"/","h1":"电子发票导入","stylesheetCount":1,"topbarDisplay":"flex","primaryBackground":"linear-gradient(135deg, rgb(59, 130, 246) 0%, rgb(37, 99, 235) 58%, rgb(29, 78, 216) 100%)","editorLength":1039,"formAction":"/invoices/import/","docHeight":1040}
+HOME_SCREENSHOT_BYTES=246534
+RESULT_INFO={"title":"电子发票导入 · 票流","path":"/invoices/import/","invoiceTitle":"电子发票（增值税专用发票）","buyer":"青禾设计工作室","status":"解析成功","source":"来源：示例报文","total":"¥8,988.80","topbarDisplay":"flex","resultCardShadow":"rgba(28, 63, 119, 0.38) 0px 22px 55px -38px, rgba(31, 62, 110, 0.035) 0px 3px 10px 0px","errorVisible":false,"docHeight":1764}
+RESULT_SCREENSHOT_BYTES=397789

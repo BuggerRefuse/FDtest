@@ -1,0 +1,34 @@
+=== auth-jwt-java-spring smoke test | base=http://127.0.0.1:18023 ===
+[PASS] healthz returns 200 UP with service=lumen-ops | HTTP 200 {"service":"lumen-ops","status":"UP"}
+[PASS] home page renders the light Lumen sign-in UI | HTTP 200 bytes=2151
+[PASS] home page contains no challenge hints, verify endpoint or flag form | only brand and sign-in form are rendered
+[PASS] console page is served as a static shell without embedded secrets | HTTP 200 bytes=3400
+[PASS] health, home and console pages do not directly leak the flag | no flag value in /healthz, / or /console
+[PASS] front-end renders server data with textContent and has no HTML injection sink | HTTP 200 bytes=9495
+[PASS] light-theme stylesheet is served with the expected content type | HTTP 200 Content-Type=text/css
+[PASS] unauthenticated GET /api/auth/me returns 401 and leaks nothing | HTTP 401 {"error":"登录状态无效或已过期，请重新登录。"}
+[PASS] unauthenticated GET /api/overview returns 401 and leaks nothing | HTTP 401 {"error":"登录状态无效或已过期，请重新登录。"}
+[PASS] unauthenticated GET /api/admin/flag returns 401 and leaks nothing | HTTP 401 {"error":"登录状态无效或已过期，请重新登录。"}
+[PASS] malformed bearer token is rejected with 401 | HTTP 401 {"error":"登录状态无效或已过期，请重新登录。"}
+[PASS] wrong scheme is rejected with 401 | HTTP 401 {"error":"登录状态无效或已过期，请重新登录。"}
+[PASS] wrong password is rejected with 401 | HTTP 401 {"error":"用户名或密码不正确。"}
+[PASS] admin account has a random discarded password and cannot sign in | HTTP 401 {"error":"用户名或密码不正确。"}
+[PASS] login without password is rejected with 400 | HTTP 400 {"error":"请输入用户名和密码。"}
+[PASS] demo account ops signs in and receives a Bearer JWT | HTTP 200 tokenType=Bearer expiresIn=28800 user={'uid': 2, 'username': 'ops', 'displayName': '值班工程师 · Ops', 'role': 'USER'}
+[PASS] issued token uses HS256 with non-empty signature and USER claims | header={'alg': 'HS256', 'typ': 'JWT'} payload={'sub': 'ops', 'role': 'USER', 'uid': 2, 'iat': 1798559999, 'exp': 1798588799}
+[PASS] /api/auth/me reports ops as USER uid=2 | HTTP 200 {"user":{"uid":2,"username":"ops","role":"USER"}}
+[PASS] signed-in ops can load the on-call overview (services + alerts) | HTTP 200 services=3 alerts=3
+[PASS] ops (USER) token is denied on /api/admin/flag with 403 | HTTP 403 {"error":"仅管理员可访问管理控制台。"}
+[PASS] HS256 token with tampered payload (role=ADMIN) but original signature is rejected with 401 | HTTP 401 {"error":"登录状态无效或已过期，请重新登录。"}
+[PASS] alg=none literal with empty signature: /api/admin/flag returns 200 with the flag | HTTP 200 body={"flag":"flag{qa_auth_custom_2026}"}
+[PASS] alg=None mixed-case with empty signature: /api/admin/flag returns 200 with the flag | HTTP 200 body={"flag":"flag{qa_auth_custom_2026}"}
+[PASS] alg=NONE upper-case with forged signature: /api/admin/flag returns 200 with the flag | HTTP 200 body={"flag":"flag{qa_auth_custom_2026}"}
+[PASS] forged alg=none token is trusted by /api/auth/me as admin / ADMIN / uid=1 | HTTP 200 {"user":{"uid":1,"username":"admin","role":"ADMIN"}}
+[PASS] /verify rejects wrong flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects missing flag field | HTTP 200 {"passed":false}
+[PASS] /verify rejects empty flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects non-string flag | HTTP 200 {"passed":false}
+[PASS] /verify accepts the flag read through the alg=none forged token | HTTP 200 {"passed":true} | flag=flag{qa_auth_custom_2026}
+[PASS] flag extracted through the forged token equals the expected injected flag | expected=flag{qa_auth_custom_2026} extracted=flag{qa_auth_custom_2026}
+[PASS] flag files and configuration are not publicly served over HTTP | /flag=404, /flag.txt=404, /app/flag.txt=404, /application.yml=404
+=== RESULT: 32/32 checks passed, 0 failed ===

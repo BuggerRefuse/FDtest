@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+*.log
+docs
+scripts
+exploit
+README.md
+meta.json
+docker-compose.yml
+**/__pycache__

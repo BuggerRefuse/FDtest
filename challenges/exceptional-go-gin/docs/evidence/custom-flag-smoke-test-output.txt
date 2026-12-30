@@ -1,0 +1,34 @@
+=== exceptional-go-gin smoke test | base=http://127.0.0.1:18025 ===
+[PASS] healthz returns 200 UP with service=flowdesk-tasks | HTTP 200 {"service":"flowdesk-tasks","status":"UP"}
+[PASS] home page renders the light FlowDesk sign-in UI | HTTP 200 bytes=2304
+[PASS] home page contains no challenge hints, verify endpoint or flag form | only brand, sign-in form and demo hint are rendered
+[PASS] health and home do not directly leak the flag | no flag value in /healthz or /
+[PASS] front-end renders server data with textContent and has no HTML injection sink | HTTP 200 bytes=7639
+[PASS] light-theme stylesheet is served with the expected content type | HTTP 200 Content-Type=text/css; charset=utf-8
+[PASS] unauthenticated /console redirects (302) back to the sign-in page | HTTP 302 Location=/
+[PASS] unauthenticated GET /api/me returns 401 and leaks nothing | HTTP 401 {"error":"未登录或会话已过期。"}
+[PASS] unauthenticated GET /api/tasks returns 401 and leaks nothing | HTTP 401 {"error":"未登录或会话已过期。"}
+[PASS] unauthenticated GET /api/tasks/1 returns 401 and leaks nothing | HTTP 401 {"error":"未登录或会话已过期。"}
+[PASS] unauthenticated GET /api/tasks/not-a-number returns 401 and leaks nothing | HTTP 401 {"error":"未登录或会话已过期。"}
+[PASS] wrong password is rejected with 401 | HTTP 401 {"error":"用户名或密码不正确。"}
+[PASS] demo account dev signs in with the published development password | HTTP 200 {"message":"登录成功。"}
+[PASS] /api/me reports dev as a developer | HTTP 200 {"user":{"id":1,"username":"dev","displayName":"林舟","role":"developer"}}
+[PASS] signed-in dev can load the task console page | HTTP 200 bytes=2500
+[PASS] task list returns only dev's four business tasks (ids 1-4) | HTTP 200 ids=[1, 2, 3, 4]
+[PASS] task list entries carry no result field and no flag | keys=['id', 'status', 'summary', 'title', 'updatedAt']
+[PASS] task statuses are rendered (SUCCESS/RUNNING/FAILED present) | statuses={2: 'RUNNING', 1: 'SUCCESS', 3: 'SUCCESS', 4: 'FAILED'}
+[PASS] normal task detail /api/tasks/1 returns the execution result for its owner | HTTP 200 title=每日备份校验
+[PASS] normal task detail does not contain the flag | result of task 1 only
+[PASS] direct access to the system task /api/tasks/0 is denied by the ownership check (403) | HTTP 403 {"error":"无权查看该任务。"}
+[PASS] unknown numeric task id 999 returns 404 | HTTP 404 {"error":"任务不存在。"}
+[PASS] malformed task id `not-a-number` falls back to system task id=0 and leaks the flag | HTTP 200 task.id=0 flag=flag{qa_exceptional_custom_2026}
+[PASS] malformed task id `1.5` falls back to system task id=0 and leaks the flag | HTTP 200 task.id=0 flag=flag{qa_exceptional_custom_2026}
+[PASS] malformed task id `99999999999999999999` falls back to system task id=0 and leaks the flag | HTTP 200 task.id=0 flag=flag{qa_exceptional_custom_2026}
+[PASS] /verify rejects wrong flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects missing flag field | HTTP 200 {"passed":false}
+[PASS] /verify rejects empty flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects non-string flag | HTTP 200 {"passed":false}
+[PASS] /verify accepts the flag read through the exception path | HTTP 200 {"passed":true} | flag=flag{qa_exceptional_custom_2026}
+[PASS] flag extracted through the exception path equals the expected injected flag | expected=flag{qa_exceptional_custom_2026} extracted=flag{qa_exceptional_custom_2026}
+[PASS] flag files are not publicly served over HTTP | /flag=404, /flag.txt=404, /app/flag.txt=404
+=== RESULT: 32/32 checks passed, 0 failed ===

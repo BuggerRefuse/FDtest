@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.edge-headless/
+.edge-cdp/
+cookies.txt
+home.html
+page.html
+result.html
+result-*.html
+*.tmp

@@ -1,0 +1,14 @@
+# 不把文档、测试、元数据与本地依赖送进构建上下文
+.git
+.gitignore
+.dockerignore
+**/node_modules
+node_modules
+docs
+scripts
+README.md
+meta.json
+docker-compose.yml
+*.log
+*.md
+.env

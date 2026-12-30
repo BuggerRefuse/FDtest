@@ -1,0 +1,4 @@
+ Container cns-supply-chain-app-1 Recreate
+ Container cns-supply-chain-app-1 Recreated
+ Container cns-supply-chain-app-1 Starting
+ Container cns-supply-chain-app-1 Started

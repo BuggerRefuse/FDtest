@@ -1,0 +1,79 @@
+=== supply-chain-node-express runtime inspection ===
+generated_at=2026-12-29T21:46:13+08:00
+project=cns-supply-chain container=cns-supply-chain-app-1 image=cns-range/supply-chain-node-express:latest
+
+$ docker compose -p cns-supply-chain ps
+NAME                     IMAGE                                        COMMAND                SERVICE   CREATED          STATUS                    PORTS
+cns-supply-chain-app-1   cns-range/supply-chain-node-express:latest   "/app/entrypoint.sh"   app       17 seconds ago   Up 16 seconds (healthy)   0.0.0.0:18011->3000/tcp, [::]:18011->3000/tcp
+[exit 0]
+
+$ docker inspect cns-supply-chain-app-1 --format User={{json .Config.User}} | Memory={{json .HostConfig.Memory}} | NanoCpus={{json .HostConfig.NanoCpus}} | PidsLimit={{json .HostConfig.PidsLimit}} | RestartPolicy={{json .HostConfig.RestartPolicy.Name}} | CapDrop={{json .HostConfig.CapDrop}} | SecurityOpt={{json .HostConfig.SecurityOpt}} | Healthcheck={{json .Config.Healthcheck.Test}}
+User="10001:10001" | Memory=268435456 | NanoCpus=1000000000 | PidsLimit=128 | RestartPolicy="no" | CapDrop=["ALL"] | SecurityOpt=["no-new-privileges:true"] | Healthcheck=["CMD","node","/app/healthcheck.js"]
+[exit 0]
+
+$ docker inspect cns-supply-chain-app-1 --format ImageId={{.Image}} | ConfigImage={{.Config.Image}} | Ports={{json .NetworkSettings.Ports}}
+ImageId=sha256:df81462b5dbfa66bed56e2f3a0a71981ac4f288c136028b175bff77b6e7424fd | ConfigImage=cns-range/supply-chain-node-express:latest | Ports={"3000/tcp":[{"HostIp":"0.0.0.0","HostPort":"18011"},{"HostIp":"::","HostPort":"18011"}]}
+[exit 0]
+
+$ docker image inspect cns-range/supply-chain-node-express:latest --format Id={{.Id}} | Size={{.Size}} | RepoDigests={{json .RepoDigests}}
+Id=sha256:df81462b5dbfa66bed56e2f3a0a71981ac4f288c136028b175bff77b6e7424fd | Size=304887292 | RepoDigests=["cns-range/supply-chain-node-express@sha256:df81462b5dbfa66bed56e2f3a0a71981ac4f288c136028b175bff77b6e7424fd"]
+[exit 0]
+
+$ docker compose -p cns-supply-chain exec -T app id
+uid=10001(reports) gid=10001(reports) groups=10001(reports)
+[exit 0]
+
+$ docker compose -p cns-supply-chain exec -T app sh -c grep -E '^(Name|Uid|Gid|Groups|CapEff|CapPrm|CapBnd|CapAmb|NoNewPrivs):' /proc/1/status
+Name:	node
+Uid:	10001	10001	10001	10001
+Gid:	10001	10001	10001	10001
+Groups:	10001
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+NoNewPrivs:	1
+[exit 0]
+
+$ docker compose -p cns-supply-chain exec -T app node -e const fs=require('fs');const s=fs.statSync('/app/flag');console.log('flag mode='+(s.mode&0o777).toString(8)+' uid='+s.uid+' gid='+s.gid+' size='+s.size);const d=fs.statSync('/app');console.log('/app mode='+(d.mode&0o777).toString(8)+' uid='+d.uid+' gid='+d.gid);console.log('getuid='+process.getuid()+' getgid='+process.getgid());console.log('vm2='+require('vm2/package.json').version+' express='+require('express/package.json').version+' node='+process.version);
+flag mode=600 uid=10001 gid=10001 size=40
+/app mode=755 uid=10001 gid=10001
+getuid=10001 getgid=10001
+vm2=3.9.19 express=4.22.3 node=v20.20.2
+[exit 0]
+
+$ docker compose -p cns-supply-chain exec -T app sh -c for f in /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.peak /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.events /sys/fs/cgroup/pids.max /sys/fs/cgroup/pids.current; do printf -- "--- %s\n" "$f"; cat "$f" 2>/dev/null || true; done
+--- /sys/fs/cgroup/memory.max
+268435456
+--- /sys/fs/cgroup/memory.peak
+43634688
+--- /sys/fs/cgroup/memory.current
+36847616
+--- /sys/fs/cgroup/memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+--- /sys/fs/cgroup/pids.max
+128
+--- /sys/fs/cgroup/pids.current
+13
+[exit 0]
+
+$ docker compose -p cns-supply-chain exec -T app sh -c for p in /proc/[0-9]*; do if [ -r "$p/cmdline" ]; then printf "%s " "${p#/proc/}"; tr "\0" " " < "$p/cmdline"; echo; fi; done
+1 node /app/server.js
+93 sh -c for p in /proc/[0-9]*; do if [ -r "$p/cmdline" ]; then printf "%s " "${p#/proc/}"; tr "\0" " " < "$p/cmdline"; echo; fi; done
+[exit 0]
+
+$ docker stats --no-stream --format table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.PIDs}} cns-supply-chain-app-1
+NAME                     CPU %     MEM USAGE / LIMIT   MEM %     PIDS
+cns-supply-chain-app-1   0.03%     29.87MiB / 256MiB   11.67%    11
+[exit 0]
+
+$ docker compose -p cns-supply-chain logs --no-color --timestamps app
+app-1  | 2026-12-29T13:45:57.368192357Z [report-studio] listening on http://0.0.0.0:3000 (service=report-script-studio, flag=loaded, scriptTimeoutMs=3000)
+[exit 0]
+
+LOG CHECK: OK - no 'flag{' literal in container logs

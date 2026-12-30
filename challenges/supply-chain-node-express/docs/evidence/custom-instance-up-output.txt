@@ -1,0 +1,6 @@
+ Network cns-supply-chain-custom_default Creating
+ Network cns-supply-chain-custom_default Created
+ Container cns-supply-chain-custom-app-1 Creating
+ Container cns-supply-chain-custom-app-1 Created
+ Container cns-supply-chain-custom-app-1 Starting
+ Container cns-supply-chain-custom-app-1 Started

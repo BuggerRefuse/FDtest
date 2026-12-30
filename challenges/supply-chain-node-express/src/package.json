@@ -1,0 +1,17 @@
+{
+  "name": "hengyun-report-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "衡云报表 · 自动化报表脚本工作台",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20 <21"
+  },
+  "dependencies": {
+    "express": "4.22.3",
+    "vm2": "3.9.19"
+  }
+}

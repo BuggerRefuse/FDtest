@@ -1,0 +1,6 @@
+*.log
+.env
+src/flowdesk
+src/flowdesk.exe
+**/__pycache__/
+cookies*.txt

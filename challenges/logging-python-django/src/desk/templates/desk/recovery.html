@@ -1,0 +1,55 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>管理员应急恢复 · AegisDesk</title>
+    <link rel="icon" href="{% static 'desk/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'desk/style.css' %}">
+</head>
+<body data-page="recovery">
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/" aria-label="AegisDesk 运维支持台首页">
+            <span class="brand-mark" aria-hidden="true">AD</span>
+            <span class="brand-text">AegisDesk 运维支持台<small>AegisDesk Service Desk</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+            <a href="/">支持台</a>
+            <a class="active" href="/recovery/">应急恢复</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container narrow">
+    <section class="panel card">
+        <span class="eyebrow">EMERGENCY RECOVERY</span>
+        <h1>管理员应急恢复</h1>
+        <p class="subtitle">当管理员账号无法登录时，由现场值班人员输入 4 位应急恢复 PIN，直接为当前浏览器签发管理员会话。</p>
+
+        <form id="recoveryForm" class="form" autocomplete="off" novalidate>
+            <label for="pin">恢复 PIN</label>
+            <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 位数字" autocomplete="off" spellcheck="false" required>
+            <button type="submit" id="recoveryBtn" class="btn btn-primary btn-block">验证并恢复</button>
+        </form>
+
+        <div id="recoveryMessage" class="notice error" role="alert" hidden></div>
+
+        <div class="policy-box">
+            <strong>恢复须知</strong>
+            <ul>
+                <li>恢复 PIN 为 4 位数字，由运维负责人单独保管，系统内不明文展示，也不通过页面或接口下发。</li>
+                <li>同一来源连续输错 5 次将临时锁定 15 分钟，并记录安全日志、触发安全告警。</li>
+                <li>恢复成功后签发管理员会话（30 分钟有效），本次操作会写入安全日志。</li>
+            </ul>
+        </div>
+    </section>
+
+    <p class="back-link"><a href="/">← 返回支持台</a></p>
+</main>
+
+<footer class="site-footer">AegisDesk 运维支持台 · 内部 IT 服务</footer>
+<script src="{% static 'desk/app.js' %}" defer></script>
+</body>
+</html>

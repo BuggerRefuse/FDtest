@@ -1,0 +1,30 @@
+# 场景 8：CSRF（Java / Spring Boot / 内嵌 Tomcat + 应用内管理员预览机器人）
+# 统一入口：调度器只需 docker compose -p <project> up/down，并通过环境变量 FLAG 注入每实例独立 flag。
+# 本文件不固定 container_name，便于调度器用 -p <project> 并发启动多个实例。
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cns-range/csrf-java-spring:latest
+    ports:
+      # 本地开发默认 8080；调度器可用 HOST_PORT=0 让 Docker 随机分配宿主端口后做统一入口反代。
+      # 仅发布应用端口 8080；内部预览服务监听容器内 127.0.0.1:18081，不发布宿主端口。
+      - "${HOST_PORT:-8080}:8080"
+    environment:
+      # 生产由调度器注入唯一值；未注入时使用开发默认 flag（与 flag.txt 一致）
+      FLAG: "${FLAG:-flag{dev_csrf_java_spring_2026}}"
+    user: "10001:10001"
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 60s

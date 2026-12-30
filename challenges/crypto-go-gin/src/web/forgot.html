@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>忘记密码 · Polaris 账号中心</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='32' y='42' font-size='24' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EPL%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="forgot">
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/" aria-label="Polaris 账号中心首页">
+            <span class="brand-mark">PL</span>
+            <span class="brand-text">Polaris 账号中心<small>Polaris Identity</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+            <a href="/">登录</a>
+            <a href="/forgot" class="active">忘记密码</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container narrow">
+    <section class="panel card">
+        <span class="eyebrow">PASSWORD RECOVERY</span>
+        <h1>忘记密码</h1>
+        <p class="subtitle">输入账号名，系统会生成一次性重置令牌并投递到该账号的站内信箱。</p>
+
+        <form id="forgotForm" class="form" autocomplete="off" novalidate>
+            <label for="username">账号</label>
+            <input id="username" name="username" type="text" maxlength="64" placeholder="请输入需要找回的账号名" spellcheck="false" required>
+            <button type="submit" id="submitBtn" class="btn btn-primary btn-block">获取重置令牌</button>
+        </form>
+
+        <div id="formMessage" class="notice" role="status" hidden></div>
+
+        <p class="form-links">已有令牌？<a href="/reset">前往重置密码</a> · <a href="/">返回登录</a></p>
+    </section>
+</main>
+
+<footer class="site-footer">Polaris 账号中心 · 统一身份服务</footer>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

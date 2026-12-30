@@ -1,0 +1,34 @@
+=== supply-chain-node-express smoke test | base=http://127.0.0.1:18021 | expected=flag{custom_supply_chain_instance_b_7c4e2a91} ===
+[PASS] healthz returns 200 UP | HTTP 200 {"status":"UP","app":"UP","service":"report-script-studio"}
+[PASS] home page renders the light report script workbench UI | HTTP 200 bytes=9726
+[PASS] home page contains no challenge hints, verify endpoint or flag form | only brand, script editor, result panel and usage notes are rendered
+[PASS] health and home do not directly leak the flag | no flag value in /healthz or /
+[PASS] light-theme stylesheet is served with the expected content type and layout rules | HTTP 200 Content-Type=text/css; charset=UTF-8 bytes=19073
+[PASS] front-end script calls /api/run and renders with textContent (no HTML sinks) | HTTP 200 Content-Type=application/javascript; charset=UTF-8 bytes=6982
+[PASS] static assets do not contain the flag | style.css=200, app.js=200, favicon.svg=200
+[PASS] normal expression `1 + 1` returns result 2 | HTTP 200 {"ok":true,"output":[],"result":"2","error":null,"durationMs":131,"timedOut":false}
+[PASS] normal console.log output is captured on stdout | HTTP 200 output=['2']
+[PASS] report aggregation script returns formatted stdout and the numeric result | HTTP 200 output=['订单笔数：2', '合计：￥22,400'] result=22400
+[PASS] default sandbox exposes no process, require or module globals | HTTP 200 output=['undefined undefined undefined undefined']
+[PASS] ordinary script attempt to read process.env.FLAG fails without leaking the flag | HTTP 200 error=ReferenceError: process is not defined
+[PASS] runtime error is reported in the error section without crashing the service | HTTP 200 error=Error: boom
+[PASS] infinite loop is terminated by the 3s script timeout | HTTP 200 timedOut=True durationMs=3123
+[PASS] empty script is rejected with 400 | HTTP 400 error=请输入要运行的脚本。
+[PASS] non-string script is rejected with 400 | HTTP 400 error=请输入要运行的脚本。
+[PASS] oversized script is rejected with 400 | HTTP 400 error=脚本过长，最多支持 20000 个字符。
+[PASS] malformed JSON to /api/run is rejected with a JSON 400 | HTTP 400 {"ok":false,"error":"请求体不是有效的 JSON。"}
+[PASS] GET /api/run is not exposed as a run endpoint | HTTP 404 {"ok":false,"error":"接口不存在。"}
+[PASS] /verify rejects wrong flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects missing flag field | HTTP 200 {"passed":false}
+[PASS] /verify rejects empty flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects non-string flag | HTTP 200 {"passed":false}
+[PASS] /verify rejects malformed JSON with passed=false | HTTP 200 {"passed":false}
+[PASS] /verify rejects an empty request body with passed=false | HTTP 200 {"passed":false}
+[PASS] CVE-2023-37466 (vm2@3.9.19) sandbox escape returns the flag in script stdout | HTTP 200 durationMs=239 extracted=flag{custom_supply_chain_instance_b_7c4e2a91}
+[PASS] flag extracted through the vm2 escape equals the expected injected flag | expected=flag{custom_supply_chain_instance_b_7c4e2a91} extracted=flag{custom_supply_chain_instance_b_7c4e2a91}
+[PASS] /verify accepts the flag obtained through the vm2 escape | HTTP 200 {"passed":true} | extracted=flag{custom_supply_chain_instance_b_7c4e2a91}
+[PASS] flag files and static path traversal cannot be read over HTTP | /flag=404, /flag.txt=404, /app/flag=404, /app/flag.txt=404, /static/../flag=404, /static/%2e%2e/flag=404, /static/..%2fflag.txt=404, /static/%2e%2e%2fflag.txt=404
+[PASS] normal script execution still works after the escape | HTTP 200 result=42
+[PASS] service remains healthy after the escape and the timeout attempt | HTTP 200 {"status":"UP","app":"UP","service":"report-script-studio"}
+[PASS] home response sets CSP/nosniff headers and hides X-Powered-By | CSP=present nosniff=nosniff
+=== RESULT: 32/32 checks passed, 0 failed ===

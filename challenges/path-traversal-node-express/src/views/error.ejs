@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> · DocHub 文档中心</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="/" aria-label="DocHub 文档中心首页">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 3.5h7.2L18.5 7.8V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5Z"/>
+                    <path d="M14 3.8V8h4.2"/>
+                    <path d="M8.8 12.4h6.4M8.8 16h4.6"/>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <span class="brand-name">DocHub</span>
+                <span class="brand-sub">文档中心</span>
+            </span>
+        </a>
+        <div class="header-meta">
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span>内部资料库</span>
+        </div>
+    </div>
+</header>
+
+<main class="error-page">
+    <div class="error-card">
+        <div class="error-code"><%= code %></div>
+        <h1><%= title %></h1>
+        <p><%= message %></p>
+        <a class="download-btn error-btn" href="/">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5"/>
+                <path d="m11 6-6 6 6 6"/>
+            </svg>
+            <span>返回文档中心</span>
+        </a>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <span>© 2026 DocHub · 内部文档中心</span>
+        <span class="footer-note">仅供团队成员查阅与下载</span>
+    </div>
+</footer>
+</body>
+</html>
