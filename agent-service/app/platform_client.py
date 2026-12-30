@@ -150,7 +150,7 @@ async def get_learning_report(actor: Actor) -> dict:
     """组员4 的学习报告接口（未上线时抛 PlatformError，由工具层返回 error 给模型兜底）。"""
     url = f"{settings.algo_service_url}/report/{actor.user_id}"
     try:
-        async with httpx.AsyncClient(timeout=10) as client:
+        async with httpx.AsyncClient(timeout=70) as client:
             resp = await client.get(url, headers=_headers(actor))
         if resp.status_code >= 400:
             raise PlatformError(f"algo report -> {resp.status_code}")
