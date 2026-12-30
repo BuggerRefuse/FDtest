@@ -26,6 +26,26 @@
           <el-icon><Trophy /></el-icon>
           <template #title>我的进度</template>
         </el-menu-item>
+        <el-menu-item index="/assistant">
+          <el-icon><ChatDotRound /></el-icon>
+          <template #title>AI 助手</template>
+        </el-menu-item>
+        <el-menu-item index="/report">
+          <el-icon><DataAnalysis /></el-icon>
+          <template #title>学习画像</template>
+        </el-menu-item>
+        <el-menu-item index="/recommendations">
+          <el-icon><Star /></el-icon>
+          <template #title>推荐列表</template>
+        </el-menu-item>
+        <el-menu-item v-if="userStore.isAdmin" index="/admin/users">
+          <el-icon><UserFilled /></el-icon>
+          <template #title>用户管理</template>
+        </el-menu-item>
+        <el-menu-item v-if="userStore.isAdmin" index="/admin/resources">
+          <el-icon><Monitor /></el-icon>
+          <template #title>资源监控</template>
+        </el-menu-item>
         <el-menu-item v-if="userStore.isAdmin" index="/audit">
           <el-icon><Document /></el-icon>
           <template #title>审计日志</template>

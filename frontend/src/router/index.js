@@ -37,6 +37,36 @@ const routes = [
         meta: { title: '我的进度' }
       },
       {
+        path: 'assistant',
+        name: 'assistant',
+        component: () => import('../views/Assistant.vue'),
+        meta: { title: 'AI 助手' }
+      },
+      {
+        path: 'report',
+        name: 'report',
+        component: () => import('../views/ProfileReport.vue'),
+        meta: { title: '学习画像' }
+      },
+      {
+        path: 'recommendations',
+        name: 'recommendations',
+        component: () => import('../views/Recommendations.vue'),
+        meta: { title: '推荐列表' }
+      },
+      {
+        path: 'admin/users',
+        name: 'admin-users',
+        component: () => import('../views/AdminUsers.vue'),
+        meta: { title: '用户管理', admin: true }
+      },
+      {
+        path: 'admin/resources',
+        name: 'admin-resources',
+        component: () => import('../views/ResourceMonitor.vue'),
+        meta: { title: '资源监控', admin: true }
+      },
+      {
         path: 'audit',
         name: 'audit',
         component: () => import('../views/AuditLogs.vue'),

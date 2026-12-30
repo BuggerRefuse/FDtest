@@ -5,6 +5,7 @@ import com.fdtest.scheduler.catalog.ScenarioCatalog;
 import com.fdtest.scheduler.catalog.ScenarioMeta;
 import com.fdtest.scheduler.catalog.ScenarioSpec;
 import com.fdtest.scheduler.config.SchedulerProperties;
+import com.fdtest.scheduler.docker.ContainerStat;
 import com.fdtest.scheduler.docker.DockerComposeService;
 import com.fdtest.scheduler.web.ApiException;
 import org.slf4j.Logger;
@@ -24,7 +25,9 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
@@ -159,6 +162,34 @@ public class InstanceService {
                 .toList();
     }
 
+    public Map<String, Object> stats(Actor actor) {
+        if (!"ADMIN".equalsIgnoreCase(actor.role())) {
+            throw new ApiException(403, "forbidden");
+        }
+        for (InstanceRecord record : store.list()) {
+            try {
+                expireIfDue(record);
+            } catch (RuntimeException ex) {
+                log.warn("failed to refresh instance {} during stats: {}", record.getInstanceId(), ex.getMessage());
+            }
+        }
+        List<InstanceRecord> records = store.list().stream()
+                .sorted(Comparator.comparing(InstanceRecord::getCreatedAt,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("totalInstances", records.size());
+        data.put("activeInstances", records.stream().filter(this::isActive).count());
+        data.put("maxInstancesPerUser", properties.getMaxInstancesPerUser());
+        data.put("maxInstancesTotal", properties.getMaxInstancesTotal());
+        data.put("instances", records.stream().map(this::toAdminView).toList());
+        List<Map<String, Object>> containers = docker.containerStats().stream()
+                .map(this::toContainerView)
+                .toList();
+        data.put("containers", containers);
+        return data;
+    }
+
     public SchedulerInstanceView get(Actor actor, String instanceId) {
         InstanceRecord record = requireOwned(actor, instanceId);
         expireIfDue(record);
@@ -257,6 +288,29 @@ public class InstanceService {
 
     private Object instanceLock(String instanceId) {
         return instanceLocks.computeIfAbsent(instanceId, key -> new Object());
+    }
+
+    private Map<String, Object> toAdminView(InstanceRecord record) {
+        Map<String, Object> view = new LinkedHashMap<>();
+        view.put("instance_id", record.getInstanceId());
+        view.put("scene_id", record.getSceneId());
+        view.put("access_url", record.getAccessUrl());
+        view.put("status", record.getStatus());
+        view.put("owner_id", record.getOwnerId());
+        view.put("owner_username", record.getOwnerUsername());
+        view.put("host_port", record.getHostPort());
+        view.put("created_at", format(record.getCreatedAt()));
+        view.put("expires_at", format(record.getExpiresAt()));
+        return view;
+    }
+
+    private Map<String, Object> toContainerView(ContainerStat stat) {
+        Map<String, Object> view = new LinkedHashMap<>();
+        view.put("name", stat.name());
+        view.put("cpuPercent", stat.cpuPercent());
+        view.put("memoryUsage", stat.memoryUsage());
+        view.put("memoryPercent", stat.memoryPercent());
+        return view;
     }
 
     private SchedulerInstanceView toView(InstanceRecord record) {

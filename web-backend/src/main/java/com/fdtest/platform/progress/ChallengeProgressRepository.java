@@ -12,4 +12,6 @@ public interface ChallengeProgressRepository extends JpaRepository<ChallengeProg
     List<ChallengeProgress> findByUserIdOrderByUpdatedAtDesc(Long userId);
 
     long countByUserIdAndSolvedTrue(Long userId);
+
+    long countBySolvedTrue();
 }

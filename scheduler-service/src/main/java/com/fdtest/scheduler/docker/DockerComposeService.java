@@ -92,6 +92,50 @@ public class DockerComposeService {
         }
     }
 
+    public List<ContainerStat> containerStats() {
+        List<String> command = List.of("docker", "stats", "--no-stream",
+                "--format", "{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}|{{.MemPerc}}");
+        CommandResult result;
+        try {
+            result = run(command, null, Map.of(), Duration.ofSeconds(10), null);
+        } catch (RuntimeException ex) {
+            log.debug("failed to collect docker stats: {}", ex.getMessage());
+            return List.of();
+        }
+        if (result.timedOut() || result.exitCode() != 0) {
+            return List.of();
+        }
+        List<ContainerStat> stats = new ArrayList<>();
+        for (String line : result.output().split("\\R")) {
+            String trimmed = line.trim();
+            if (!trimmed.startsWith("fdtest-")) {
+                continue;
+            }
+            String[] parts = trimmed.split("\\|", -1);
+            if (parts.length < 4) {
+                continue;
+            }
+            stats.add(new ContainerStat(
+                    parts[0].trim(),
+                    parsePercent(parts[1]),
+                    parts[2].trim(),
+                    parsePercent(parts[3])));
+        }
+        return stats;
+    }
+
+    private double parsePercent(String value) {
+        if (value == null) {
+            return 0;
+        }
+        String cleaned = value.trim().replace("%", "");
+        try {
+            return Double.parseDouble(cleaned);
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
     private List<String> baseCommand(String project, Path composeFile) {
         List<String> command = new ArrayList<>();
         command.add("docker");

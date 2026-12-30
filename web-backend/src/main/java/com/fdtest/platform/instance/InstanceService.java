@@ -1,6 +1,7 @@
 package com.fdtest.platform.instance;
 
 import com.fdtest.platform.common.BusinessException;
+import com.fdtest.platform.learning.LearningEventService;
 import com.fdtest.platform.progress.ProgressService;
 import com.fdtest.platform.scenario.ScenarioCatalogService;
 import com.fdtest.platform.scenario.ScenarioDefinition;
@@ -19,13 +20,16 @@ public class InstanceService {
     private final ScenarioCatalogService catalogService;
     private final ChallengeInstanceRepository instanceRepository;
     private final ProgressService progressService;
+    private final LearningEventService learningEventService;
 
     public InstanceService(SchedulerClient schedulerClient, ScenarioCatalogService catalogService,
-                           ChallengeInstanceRepository instanceRepository, ProgressService progressService) {
+                           ChallengeInstanceRepository instanceRepository, ProgressService progressService,
+                           LearningEventService learningEventService) {
         this.schedulerClient = schedulerClient;
         this.catalogService = catalogService;
         this.instanceRepository = instanceRepository;
         this.progressService = progressService;
+        this.learningEventService = learningEventService;
     }
 
     @Transactional
@@ -124,6 +128,7 @@ public class InstanceService {
         SchedulerVerifyResponse response = schedulerClient.verify(instance.getInstanceId(), meta.verifyPath(), flag, actor);
         boolean passed = response.passed();
         progressService.recordAttempt(actor.id(), sceneId, instance.getInstanceId(), passed);
+        learningEventService.recordChallengeSubmit(actor, sceneId, instance.getInstanceId(), flag, passed);
         return new SubmitFlagResult(passed);
     }
 

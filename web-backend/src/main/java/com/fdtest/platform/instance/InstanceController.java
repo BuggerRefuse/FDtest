@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -59,10 +58,7 @@ public class InstanceController {
         InstanceView instance = instanceService.prepareAccess(Actor.from(authentication), instanceId);
         String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
         String token = authorization == null ? "" : authorization.substring(7);
-        Duration maxAge = Duration.between(LocalDateTime.now(), instance.expiresAt());
-        if (maxAge.isNegative() || maxAge.isZero()) {
-            maxAge = Duration.ofMinutes(1);
-        }
+        Duration maxAge = Duration.ofMinutes(720);
         ResponseCookie cookie = ResponseCookie.from("FD_SESSION", token)
                 .httpOnly(true)
                 .path("/instance")

@@ -15,6 +15,7 @@ app:
     compose-down-timeout-seconds: ${SCHEDULER_COMPOSE_DOWN_TIMEOUT_SECONDS:30}
     proxy-connect-timeout-ms: ${SCHEDULER_PROXY_CONNECT_TIMEOUT_MS:3000}
     proxy-read-timeout-ms: ${SCHEDULER_PROXY_READ_TIMEOUT_MS:15000}
+    proxy-host: ${SCHEDULER_PROXY_HOST:127.0.0.1}
     cleanup-interval-ms: ${SCHEDULER_CLEANUP_INTERVAL_MS:30000}
 
 logging:

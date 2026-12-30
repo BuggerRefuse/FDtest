@@ -53,9 +53,9 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login",
-                                "/api/platform/status", "/error").permitAll()
-                        .requestMatchers("/api/audit/**", "/api/users/**").hasRole("ADMIN")
-                        .requestMatchers("/api/**").authenticated()
+                                "/api/platform/status", "/internal/agent-events", "/error").permitAll()
+                        .requestMatchers("/api/audit/**", "/api/users/**", "/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/internal/behavior-logs", "/api/**").authenticated()
                         .anyRequest().permitAll())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(authEntryPoint)
@@ -70,7 +70,7 @@ public class SecurityConfig {
         List<String> origins = Arrays.stream(allowedOrigins.split(","))
                 .map(String::trim).filter(s -> !s.isEmpty()).toList();
         config.setAllowedOrigins(origins);
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);

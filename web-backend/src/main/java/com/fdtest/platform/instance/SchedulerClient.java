@@ -45,6 +45,22 @@ public class SchedulerClient {
         }
     }
 
+    public Map<String, Object> stats(Actor actor) {
+        try {
+            Map<String, Object> result = restClient.get()
+                    .uri("/instances/stats")
+                    .headers(headers -> applyIdentity(headers, actor))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<Map<String, Object>>() {
+                    });
+            return result == null ? Map.of() : result;
+        } catch (RestClientResponseException ex) {
+            throw mapError(ex);
+        } catch (ResourceAccessException ex) {
+            throw new BusinessException(503, "scheduler unavailable");
+        }
+    }
+
     public List<SchedulerInstance> list(Actor actor) {
         try {
             List<SchedulerInstance> result = restClient.get()

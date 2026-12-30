@@ -90,7 +90,7 @@ public class InstanceProxyController {
 
         URI targetUri;
         try {
-            targetUri = URI.create("http://127.0.0.1:" + record.getHostPort() + pathAndQuery);
+            targetUri = URI.create("http://" + properties.getProxyHost() + ":" + record.getHostPort() + pathAndQuery);
         } catch (IllegalArgumentException ex) {
             throw new ApiException(400, "invalid request path");
         }

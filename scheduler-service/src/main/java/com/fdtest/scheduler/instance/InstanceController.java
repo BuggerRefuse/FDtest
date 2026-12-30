@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/instances")
@@ -37,6 +38,12 @@ public class InstanceController {
     public List<SchedulerInstanceView> list(HttpServletRequest servletRequest) {
         Actor actor = actorResolver.resolve(servletRequest);
         return instanceService.list(actor);
+    }
+
+    @GetMapping("/stats")
+    public Map<String, Object> stats(HttpServletRequest servletRequest) {
+        Actor actor = actorResolver.resolve(servletRequest);
+        return instanceService.stats(actor);
     }
 
     @GetMapping("/{instanceId}")

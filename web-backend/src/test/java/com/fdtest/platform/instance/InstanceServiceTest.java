@@ -1,6 +1,7 @@
 package com.fdtest.platform.instance;
 
 import com.fdtest.platform.common.BusinessException;
+import com.fdtest.platform.learning.LearningEventService;
 import com.fdtest.platform.progress.ProgressService;
 import com.fdtest.platform.scenario.ScenarioCatalogService;
 import com.fdtest.platform.scenario.ScenarioDefinition;
@@ -28,6 +29,7 @@ class InstanceServiceTest {
     private ScenarioCatalogService catalogService;
     private ChallengeInstanceRepository instanceRepository;
     private ProgressService progressService;
+    private LearningEventService learningEventService;
     private InstanceService instanceService;
 
     private final Actor actor = new Actor(1L, "tester01", "USER");
@@ -38,7 +40,9 @@ class InstanceServiceTest {
         catalogService = mock(ScenarioCatalogService.class);
         instanceRepository = mock(ChallengeInstanceRepository.class);
         progressService = mock(ProgressService.class);
-        instanceService = new InstanceService(schedulerClient, catalogService, instanceRepository, progressService);
+        learningEventService = mock(LearningEventService.class);
+        instanceService = new InstanceService(schedulerClient, catalogService, instanceRepository,
+                progressService, learningEventService);
     }
 
     @Test
@@ -108,6 +112,7 @@ class InstanceServiceTest {
 
         assertThat(result.passed()).isTrue();
         verify(progressService).recordAttempt(1L, "scene-a", "inst-1", true);
+        verify(learningEventService).recordChallengeSubmit(actor, "scene-a", "inst-1", "flag{ok}", true);
     }
 
     @Test

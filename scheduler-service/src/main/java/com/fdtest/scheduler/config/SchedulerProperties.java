@@ -15,6 +15,7 @@ public class SchedulerProperties {
     private int composeDownTimeoutSeconds = 30;
     private int proxyConnectTimeoutMs = 3000;
     private int proxyReadTimeoutMs = 15000;
+    private String proxyHost = "127.0.0.1";
 
     public String getChallengesRoot() {
         return challengesRoot;
@@ -78,5 +79,13 @@ public class SchedulerProperties {
 
     public void setProxyReadTimeoutMs(int proxyReadTimeoutMs) {
         this.proxyReadTimeoutMs = proxyReadTimeoutMs;
+    }
+
+    public String getProxyHost() {
+        return proxyHost;
+    }
+
+    public void setProxyHost(String proxyHost) {
+        this.proxyHost = proxyHost;
     }
 }

@@ -1,7 +1,8 @@
-# FDtest 安全实训平台（平台 + 前端 + 网关接入）
+# FDtest 安全实训平台
 
 2026《信息安全管理》课程设计 A 题 · 平台与前端模块。
-已实现：用户认证与会话、权限控制、审计日志、平台概览、个人中心，并将 Vue 前端构建产物并入 Spring Boot，由网关统一对外提供入口。
+
+已实现：用户认证与会话、权限控制、审计日志、统一学习日志、场景大厅与实例调度、Flag 校验与进度、AI 助手页面、学习画像报告、推荐列表、管理端用户管理与资源监控；Vue 前端构建产物并入 Spring Boot，由网关统一对外提供入口。
 
 ## 运行架构
 
@@ -10,18 +11,19 @@
   │  http://localhost:8088
   ▼
 FDgateway（Spring Cloud Gateway，8088）
-  ├── /api/assistant/**  → agent-service（预留）
+  ├── /api/assistant/**  → agent-service（8083，重写为 /agent/**）
   ├── /api/**            → web-backend（8080，JWT 鉴权）
-  ├── /agent/**          → agent-service（预留）
-  ├── /algo/**           → algo-service（预留）
-  ├── /scheduler/**      → scheduler-service（预留）
+  ├── /agent/**          → agent-service（8083）
+  ├── /algo/**           → algo-service（8084，去前缀转发）
+  ├── /scheduler/**      → scheduler-service（8082，去前缀转发）
   ├── /instance/**       → scheduler-service 实例代理（JWT 或 FD_SESSION Cookie）
   └── 其余路径（含 /、/login、/assets/**）→ web-backend 静态资源（8080）
 ```
 
 - web-backend 同时提供 `/api/**` 接口和 `web-backend/src/main/resources/static/` 中的前端页面。
 - 对外只需要访问网关端口 **8088**，登录、接口、页面均走同一端口；后端 8080 可不直接暴露给用户。
-- 网关默认端口 `GATEWAY_PORT=8088`，后端默认 `SERVER_PORT=8080`。
+- 网关默认端口 `GATEWAY_PORT=8088`，后端默认 `SERVER_PORT=8080`，调度器 8082，agent-service 8083，algo-service 8084。
+- `scheduler-service`、`agent-service`、`algo-service` 均已接入；`deploy/` 提供完整可运行的 Docker Compose 编排。
 
 ## 目录结构
 
@@ -29,14 +31,16 @@ FDgateway（Spring Cloud Gateway，8088）
 FDtest/
 ├── web-backend/            Spring Boot 3.3 后端 + 构建后的前端静态资源
 │   └── src/main/resources/static/   Vite 构建产物
-├── frontend/               Vue 3 + Vite + Element Plus 前端源码
+├── frontend/               Vue 3 + Vite + Element Plus 前端源码（JavaScript）
 ├── gateway/                Spring Cloud Gateway 网关模块（端口 8088）
+├── scheduler-service/      Spring Boot 调度服务（8082）
+├── agent-service/          FastAPI AI 助手服务（8083）
+├── algo-service/           画像/报告/推荐服务（8084，当前为最小 mock 实现）
 ├── challenges/             漏洞场景目录与接入模板
-├── db/init.sql             MySQL 建表脚本（参考，后端自动建表）
 ├── shared/                 JSON Schema 与 API 契约
-├── docker-compose.infra.yml  MySQL 8.4 + Redis
-└── docs/                   设计文档与页面截图
-    └── screenshots/
+├── deploy/                 自包含 Docker Compose 运行包
+├── docs/                   设计文档与页面截图（含技术栈偏差与决策）
+└── tests/                  测试相关（如适用）
 ```
 
 ## 技术栈
@@ -48,7 +52,12 @@ FDtest/
 | 缓存 | Redis（状态探活） |
 | 前端 | Vue 3.5、Vite 5、Vue Router 4、Pinia 2、Element Plus 2.8、Axios |
 | 网关 | Spring Boot 3.5.14 + Spring Cloud Gateway 2025.0.0（WebFlux，8088） |
+| 调度 | Spring Boot 3.3（Java 17，8082，已确认保留） |
+| 智能助手 | FastAPI（Python 3.12，8083） |
+| 算法服务 | FastAPI（Python 3.12，8084，当前 mock 实现） |
 | JDK / Node | JDK 17 / Node 20+ |
+
+> 技术栈偏差（调度语言、前端 JavaScript、MySQL 8.4 替代 PostgreSQL）及组内结论见 `docs/技术栈偏差与决策.md`。
 
 ## 快速启动
 
@@ -123,9 +132,15 @@ npm run dev
 - 个人中心：账号信息、修改密码
 - 响应式布局
 - 场景大厅：自动扫描 `challenges/*/meta.json`，展示 15 个场景、分类/难度/技术栈/资源、待接入/可启动状态
-- 实例框架：申请启动、查询、释放、访问入口代理及归属校验，调度器地址由 `SCHEDULER_BASE_URL` 配置
-- Flag 提交：后端转发实例 `/verify`，记录尝试次数与首次通关时间，Flag 不落日志、不返回前端
+- 实例调度：`scheduler-service` 提供创建/查询/释放/代理、身份校验、配额与过期回收
+- Flag 提交：后端转发实例 `/verify`，记录尝试次数与首次通关时间，并写入统一学习日志事件
 - 我的进度：展示全部场景的未开始/尝试中/已通关状态
+- 统一学习日志：`learning_event` 表、`GET /api/logs`、`GET /api/agent/behavior-logs?sceneId=`、`POST /internal/agent-events`，首次启动写入 mock 数据
+- AI 助手：`/assistant` 页面支持对话、分级提示、代完成讲解报告
+- 学习画像与推荐：`/report`、`/recommendations` 页面调用 algo-service（当前为 mock 实现）
+- 管理端：`/admin/users` 用户筛选、启用停用、角色调整、重置密码；`/admin/resources` 依赖健康、实例配额、容器资源监控
+- Cookie：`FD_SESSION` 采用 HttpOnly Cookie，有效期 720 分钟
+- 说明：提交的 flag 内容会作为 `learning_event.payload` 保存，供用户本人和 AI 助手分析尝试记录；管理端可按权限查询，敏感场景部署时请按需调整保留策略
 
 ## 漏洞场景接入
 
@@ -146,4 +161,4 @@ npm run dev
 - 不存在的 `/api/**` 返回统一 404 JSON。
 - 网关与后端的默认 CORS 允许来源均包含 `http://localhost:8088`（网关统一入口）及 `http://localhost:5173`（前端开发地址）。
 - 网关鉴权仅作用于 `/api/**`、`/agent/**`、`/algo/**`、`/scheduler/**`、`/instance/**`；页面与静态资源免鉴权，登录接口、注册、平台状态在白名单中。
-- `/instance/**` 支持 Bearer Token 或 `/instance` 路径下的 `FD_SESSION` HttpOnly Cookie；后端点击“进入靶场”时下发 5 分钟有效期的 Cookie，避免把 JWT 放在浏览器地址栏。
+- `/instance/**` 支持 Bearer Token 或 `/instance` 路径下的 `FD_SESSION` HttpOnly Cookie；后端点击“进入靶场”时下发 720 分钟有效期的 Cookie，避免把 JWT 放在浏览器地址栏。
