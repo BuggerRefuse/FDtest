@@ -1,0 +1,51 @@
+{
+  "model": "SASRec(PyTorch)",
+  "trainedAt": "2026-12-30T10:24:55+08:00",
+  "dataset": {
+    "name": "synthetic-learning-sequences",
+    "description": "按课程先易后难、同维度递进规则生成的模拟学习序列（固定随机种子）",
+    "users": 320,
+    "trainUsers": 256,
+    "evalUsers": 64,
+    "items": 15,
+    "maxSequenceLength": 12
+  },
+  "hyperparameters": {
+    "max_len": 20,
+    "hidden_dim": 32,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dropout": 0.2,
+    "epochs": 35,
+    "batchSize": 32,
+    "learningRate": 0.001,
+    "loss": "BCE with negative sampling + L2 regularization",
+    "evaluation": "leave-one-out"
+  },
+  "metrics": {
+    "evaluatedUsers": 64,
+    "HR@1": 0.3438,
+    "NDCG@1": 0.3438,
+    "HR@3": 0.625,
+    "NDCG@3": 0.5007,
+    "HR@5": 0.8125,
+    "NDCG@5": 0.5774,
+    "HR@10": 0.9688,
+    "NDCG@10": 0.6289,
+    "MRR": 0.5252,
+    "averageRank": 3.41
+  },
+  "popularityBaseline": {
+    "evaluatedUsers": 64,
+    "HR@1": 0.1875,
+    "NDCG@1": 0.1875,
+    "HR@3": 0.6094,
+    "NDCG@3": 0.425,
+    "HR@5": 0.7812,
+    "NDCG@5": 0.4949,
+    "HR@10": 0.9375,
+    "NDCG@10": 0.5469
+  },
+  "finalLoss": 1.0924,
+  "trainSeconds": 7.05
+}

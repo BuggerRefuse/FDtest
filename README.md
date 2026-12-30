@@ -35,7 +35,7 @@ FDtest/
 ├── gateway/                Spring Cloud Gateway 网关模块（端口 8088）
 ├── scheduler-service/      Spring Boot 调度服务（8082）
 ├── agent-service/          FastAPI AI 助手服务（8083）
-├── algo-service/           画像/报告/推荐服务（8084，当前为最小 mock 实现）
+├── algo-service/           画像/报告/推荐服务（8084，FastAPI + PyTorch SASRec 完整实现）
 ├── challenges/             漏洞场景目录与接入模板
 ├── shared/                 JSON Schema 与 API 契约
 ├── deploy/                 自包含 Docker Compose 运行包
@@ -54,7 +54,7 @@ FDtest/
 | 网关 | Spring Boot 3.5.14 + Spring Cloud Gateway 2025.0.0（WebFlux，8088） |
 | 调度 | Spring Boot 3.3（Java 17，8082，已确认保留） |
 | 智能助手 | FastAPI（Python 3.12，8083） |
-| 算法服务 | FastAPI（Python 3.12，8084，当前 mock 实现） |
+| 算法服务 | FastAPI（Python 3.12/3.13，8084；用户画像 + 学习报告 + PyTorch SASRec 推荐） |
 | JDK / Node | JDK 17 / Node 20+ |
 
 > 技术栈偏差（调度语言、前端 JavaScript、MySQL 8.4 替代 PostgreSQL）及组内结论见 `docs/技术栈偏差与决策.md`。
@@ -137,7 +137,7 @@ npm run dev
 - 我的进度：展示全部场景的未开始/尝试中/已通关状态
 - 统一学习日志：`learning_event` 表、`GET /api/logs`、`GET /api/agent/behavior-logs?sceneId=`、`POST /internal/agent-events`，首次启动写入 mock 数据
 - AI 助手：`/assistant` 页面支持对话、分级提示、代完成讲解报告
-- 学习画像与推荐：`/report`、`/recommendations` 页面调用 algo-service（当前为 mock 实现）
+- 学习画像与推荐：`/report`、`/recommendations` 页面调用 algo-service（已实现 LLM/规则降级画像、学习报告、SASRec PyTorch 推荐与可解释理由、HR@K/NDCG@K 离线评估；详见 `algo-service/README.md`）
 - 管理端：`/admin/users` 用户筛选、启用停用、角色调整、重置密码；`/admin/resources` 依赖健康、实例配额、容器资源监控
 - Cookie：`FD_SESSION` 采用 HttpOnly Cookie，有效期 720 分钟
 - 说明：提交的 flag 内容会作为 `learning_event.payload` 保存，供用户本人和 AI 助手分析尝试记录；管理端可按权限查询，敏感场景部署时请按需调整保留策略

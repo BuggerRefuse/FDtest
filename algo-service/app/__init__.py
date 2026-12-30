@@ -1,1 +1,1 @@
-"""Minimal mock algo service for FDtest."""
+"""FDtest algo-service：用户画像、学习报告与 SASRec 推荐。"""

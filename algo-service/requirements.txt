@@ -1,2 +1,11 @@
-fastapi==0.115.6
-uvicorn==0.34.0
+fastapi==0.116.0
+uvicorn[standard]==0.40.0
+httpx==0.28.1
+pydantic==2.11.7
+pydantic-settings==2.10.1
+redis==8.2.1
+PyMySQL==1.1.1
+# 推荐算法（SASRec）依赖；CPU 环境安装：
+# pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+torch==2.7.1
+numpy>=2.0

@@ -1,0 +1,41 @@
+{
+  "model": "SASRec",
+  "paper": "Self-Attentive Sequential Recommendation (ICDM 2018)",
+  "trainedAt": "2026-12-30T10:24:55+08:00",
+  "sceneIds": [
+    "file-upload-python-django",
+    "deserialize-python-django",
+    "exceptional-go-gin",
+    "logging-python-django",
+    "cmdi-go-gin",
+    "sqli-java-spring",
+    "xss-node-express",
+    "auth-jwt-java-spring",
+    "crypto-go-gin",
+    "csrf-java-spring",
+    "idor-java-spring",
+    "path-traversal-node-express",
+    "ssrf-java-spring",
+    "xxe-python-django",
+    "supply-chain-node-express"
+  ],
+  "vocabSize": 16,
+  "config": {
+    "max_len": 20,
+    "hidden_dim": 32,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dropout": 0.2
+  },
+  "training": {
+    "epochs": 35,
+    "batchSize": 32,
+    "learningRate": 0.001,
+    "seed": 42,
+    "syntheticUsers": 320,
+    "trainUsers": 256,
+    "evalUsers": 64,
+    "finalLoss": 1.0924,
+    "trainSeconds": 7.05
+  }
+}

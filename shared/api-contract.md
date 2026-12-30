@@ -123,17 +123,21 @@ All request/response bodies use camelCase. Response envelope is `{code,message,d
 
 ## Algo service (port 8084, via gateway `/algo/**`)
 
-The repository now includes a minimal mock implementation compatible with group member 3's client and the admin pages; group member 4 can replace internals without changing paths.
+The repository now includes the full implementation: LLM/rule-fallback learning profile with Redis + MySQL cache, learning report, and SASRec (PyTorch) Top-K recommendation with profile reranking, explainable reasons and offline HR@K / NDCG@K metrics.
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/health` | Health check |
-| GET | `/recommendations?userId=&topK=` | Recommendation list (agent-service current path) |
+| GET | `/health` | Health check (includes `recommendation.loaded` status) |
+| GET | `/recommendations?userId=&topK=` | Top-K recommendation list (SASRec + profile rerank + reasons) |
 | GET | `/recommendations/{userId}` | Compat alias |
 | GET | `/recommend/{userId}` | Requirement-document compat alias |
+| GET | `/recommendations/metrics` | Offline evaluation metrics (HR@K / NDCG@K + popularity baseline) |
 | POST | `/profile/build` | Build/refresh profile; body optional `{userId, force?}` |
 | GET | `/profile/{userId}` | Learning profile |
-| GET | `/report/{userId}` | Learning report |
+| POST | `/profile/{userId}/refresh` | Force refresh profile |
+| GET | `/profile/{userId}/stats` | Raw aggregated statistics used by profile |
+| GET | `/profile/{userId}/prompt` | Rendered prompt (teaching/debug) |
+| GET | `/report/{userId}` | Learning report (DTO + markdown) |
 
 Response shapes: see `shared/schemas/algo-api.schema.json`. Through gateway these become `/algo/recommendations`, `/algo/report/{userId}`, etc.
 

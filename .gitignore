@@ -12,3 +12,6 @@ deploy/
 *.zip
 .env
 data/
+__pycache__/
+*.pyc
+.pytest_cache/

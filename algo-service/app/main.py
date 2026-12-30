@@ -1,107 +1,206 @@
+"""algo-service：FDtest 算法服务（用户画像 + 学习报告 + 推荐算法）。
+
+对外经网关访问：/algo/** --(StripPrefix=1)--> 本服务 :8084/**
+直接访问（同机其他微服务）：http://localhost:8084/**
+
+路由（网关去掉 /algo 前缀后的实际路径）：
+- GET  /health                                     健康检查
+- GET  /profile/{user_id}                          获取用户画像（query: refresh=true 强制刷新）
+- POST /profile/{user_id}/refresh                  强制重新生成画像
+- GET  /profile/{user_id}/stats                    查看画像使用的原始统计特征（教学/调试用）
+- GET  /profile/{user_id}/prompt                   查看渲染后的提示词（教学/调试用）
+- GET  /report/{user_id}                           学习画像报告（供前端 ProfileReport 页面）
+- GET  /recommendations?userId=&topK=3             Top-K 场景推荐（SASRec + 画像重排 + 理由）
+- GET  /recommendations/{user_id}?topK=3           兼容路径形式
+- GET  /recommend/{user_id}?topK=3                 兼容旧路径
+- GET  /recommendations/metrics                    查看 SASRec 离线评估指标（HR@K/NDCG@K）
+
+统一响应：{"code": 0, "message": "ok", "data": ...}
+"""
 from __future__ import annotations
 
-import datetime as dt
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Query, Request
+from fastapi.responses import JSONResponse
 
-app = FastAPI(title="FDtest Algo Service", version="0.1.0")
-
-SCENES = [
-    ("sqli-java-spring", "SQL注入（Spring Boot）", "easy", "通过联合查询读取隐藏 Flag"),
-    ("xss-node-express", "XSS（Node.js）", "easy", "在搜索回显点构造反射型 XSS"),
-    ("cmdi-go-gin", "命令注入（Go Gin）", "medium", "观察系统命令参数是否直接拼接"),
-    ("ssrf-java-spring", "SSRF（Spring Boot）", "medium", "检查服务端 URL 抓取入口"),
-    ("deserialize-python-django", "反序列化（Django）", "hard", "分析不可信数据的反序列化入口"),
-]
-
-
-def _now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat()
+from . import db, llm_client
+from .config import settings
+from .data_collector import UserNotFoundError, collect_stats
+from .profile_service import get_profile
+from .prompts import PROMPT_VERSION, build_messages
+from .recommender import get_model_status, get_offline_metrics, get_recommendations
+from .report_service import build_report
 
 
-def _recommendations(user_id: int, top_k: int) -> dict:
-    items = []
-    for index, (scene_id, name, difficulty, reason) in enumerate(SCENES[: max(1, min(top_k, len(SCENES)))]):
-        items.append({
-            "sceneId": scene_id,
-            "sceneName": name,
-            "difficulty": difficulty,
-            "score": round(0.92 - index * 0.07, 2),
-            "rank": index + 1,
-            "reason": reason,
-        })
-    return {
-        "userId": user_id,
-        "model": "rule-mock",
-        "generatedAt": _now(),
-        "items": items,
-    }
+def ok(data=None, message: str = "ok"):
+    return {"code": 0, "message": message, "data": data}
 
 
-def _profile(user_id: int) -> dict:
-    return {
-        "userId": user_id,
-        "username": None,
-        "updatedAt": _now(),
-        "dimensions": [
-            {"name": "SQL注入", "score": 72, "solved": 1, "attempts": 3},
-            {"name": "XSS", "score": 45, "solved": 0, "attempts": 2},
-            {"name": "命令注入", "score": 38, "solved": 0, "attempts": 1},
-        ],
-        "difficultyPreference": "easy -> medium",
-        "errorPatterns": ["引号闭合不正确", "未确认列数直接 UNION SELECT"],
-        "helpTendency": "中度依赖提示，平均每个场景使用 1.5 次提示",
-        "summary": "基础 SQL 注入已掌握，建议加强列数判断与 XSS 上下文闭合练习。",
-    }
+def fail(code: int, message: str):
+    return JSONResponse(status_code=code, content={"code": code, "message": message, "data": None})
 
 
-def _report(user_id: int) -> dict:
-    profile = _profile(user_id)
-    return {
-        "userId": user_id,
-        "generatedAt": _now(),
-        "summary": profile["summary"],
-        "progress": {"solved": 1, "attempts": 6, "hintCount": 2},
-        "strengths": ["能够完成基础 SQL 注入并读取隐藏数据"],
-        "weaknesses": profile["errorPatterns"],
-        "timeAnalysis": "多数尝试集中在 10 分钟内，修改 payload 后复测及时",
-        "hintAnalysis": profile["helpTendency"],
-        "suggestions": ["先练习 XSS 输出上下文判断", "尝试命令注入场景并观察错误回显"],
-        "markdown": "# 学习画像报告\n\n" + profile["summary"],
-    }
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # 启动时自动建画像表（幂等）；MySQL 暂不可用时接口首次调用会再报错
+    try:
+        db.init_profile_table()
+    except Exception as exc:  # pragma: no cover
+        print(f"[algo-service] init user_profile table failed: {exc}")
+    yield
+
+
+app = FastAPI(title="FDtest algo-service (用户画像)", version="0.1.0", lifespan=lifespan)
+
+
+@app.exception_handler(UserNotFoundError)
+async def _not_found(_: Request, exc: UserNotFoundError):
+    return fail(404, str(exc))
+
+
+@app.exception_handler(PermissionError)
+async def _forbidden(_: Request, exc: PermissionError):
+    return fail(403, str(exc))
+
+
+def _require_access(request: Request, user_id: int) -> None:
+    """权限校验：网关会把 JWT 解析出的身份放进 X-User-* 请求头。
+
+    - 经网关访问：普通用户只能看自己的画像，管理员可以看任意用户；
+    - 直接访问（agent-service 内部调用，无身份头）：放行；生产部署时 8084 不对外暴露。
+    """
+    raw_uid = request.headers.get("X-User-Id")
+    if raw_uid is None or not raw_uid.strip():
+        return
+    try:
+        caller_id = int(raw_uid)
+    except ValueError as exc:
+        raise PermissionError("invalid X-User-Id header") from exc
+    role = (request.headers.get("X-User-Role") or "").upper()
+    if role != "ADMIN" and caller_id != user_id:
+        raise PermissionError("只能查看自己的学习画像")
 
 
 @app.get("/health")
-def health() -> dict:
-    return {"status": "UP", "service": "algo-service", "mode": "mock"}
-
-
-@app.get("/recommendations")
-def recommendations(userId: int, topK: int = 3) -> dict:
-    return _recommendations(userId, topK)
-
-
-@app.get("/recommendations/{user_id}")
-def recommendations_by_path(user_id: int, topK: int = 3) -> dict:
-    return _recommendations(user_id, topK)
-
-
-@app.get("/recommend/{user_id}")
-def recommend_compat(user_id: int, topK: int = 3) -> dict:
-    return _recommendations(user_id, topK)
+def health():
+    db_ok, redis_ok = True, True
+    try:
+        with db.get_connection() as conn:
+            conn.ping(reconnect=False)
+    except Exception:
+        db_ok = False
+    try:
+        client = __import__("redis").from_url(settings.redis_url, protocol=2, socket_connect_timeout=2, socket_timeout=2)
+        redis_ok = bool(client.ping())
+        client.close()
+    except Exception:
+        redis_ok = False
+    return ok({
+        "service": "algo-service",
+        "llmMode": "real" if llm_client.is_configured() else "fallback",
+        "model": llm_client.model_name(),
+        "promptVersion": PROMPT_VERSION,
+        "database": db_ok,
+        "redis": redis_ok,
+        "recommendation": get_model_status(),
+    })
 
 
 @app.post("/profile/build")
-def build_profile(payload: dict | None = None) -> dict:
+def build_profile(request: Request, payload: dict | None = None):
+    """兼容契约中的画像构建接口：POST {userId, force?}，等价于获取/刷新画像。"""
     payload = payload or {}
-    return _profile(int(payload.get("userId") or 1))
+    raw_user_id = payload.get("userId", payload.get("user_id"))
+    if raw_user_id is None:
+        return fail(400, "userId is required")
+    try:
+        user_id = int(raw_user_id)
+    except (TypeError, ValueError):
+        return fail(400, "userId must be an integer")
+    _require_access(request, user_id)
+    force = bool(payload.get("force", False))
+    return ok(get_profile(user_id, force_refresh=force))
 
 
 @app.get("/profile/{user_id}")
-def get_profile(user_id: int) -> dict:
-    return _profile(user_id)
+def profile(user_id: int, request: Request, refresh: bool = False):
+    _require_access(request, user_id)
+    data = get_profile(user_id, force_refresh=refresh)
+    return ok(data)
+
+
+@app.post("/profile/{user_id}/refresh")
+def refresh_profile(user_id: int, request: Request):
+    _require_access(request, user_id)
+    data = get_profile(user_id, force_refresh=True)
+    return ok(data)
+
+
+@app.get("/profile/{user_id}/stats")
+def profile_stats(user_id: int, request: Request):
+    _require_access(request, user_id)
+    return ok(collect_stats(user_id))
+
+
+@app.get("/profile/{user_id}/prompt")
+def profile_prompt(user_id: int, request: Request):
+    _require_access(request, user_id)
+    stats = collect_stats(user_id)
+    return ok({
+        "promptVersion": PROMPT_VERSION,
+        "messages": build_messages(stats),
+    })
 
 
 @app.get("/report/{user_id}")
-def get_report(user_id: int) -> dict:
-    return _report(user_id)
+def learning_report(user_id: int, request: Request):
+    """学习画像报告（前端 ProfileReport 页面调用）。"""
+    _require_access(request, user_id)
+    return ok(build_report(user_id))
+
+
+@app.get("/recommendations/metrics")
+def recommendation_metrics(request: Request):
+    """SASRec 离线评估指标（HR@K / NDCG@K / 流行度基线），教学与答辩展示用。"""
+    return ok({
+        "model": get_model_status(),
+        "evaluation": get_offline_metrics(),
+    })
+
+
+@app.get("/recommendations")
+def recommendations(
+    request: Request,
+    userId: int = Query(..., description="目标用户 ID"),
+    topK: int = Query(3, ge=1, le=10, description="推荐场景数量"),
+):
+    """Top-K 漏洞场景推荐：SASRec 序列预测 + 画像重排 + 可解释理由。"""
+    _require_access(request, userId)
+    return ok(get_recommendations(userId, topK))
+
+
+@app.get("/recommendations/{user_id}")
+def recommendations_by_path(
+    user_id: int,
+    request: Request,
+    topK: int = Query(3, ge=1, le=10),
+):
+    _require_access(request, user_id)
+    return ok(get_recommendations(user_id, topK))
+
+
+@app.get("/recommend/{user_id}")
+def recommend_compat(
+    user_id: int,
+    request: Request,
+    topK: int = Query(3, ge=1, le=10),
+):
+    _require_access(request, user_id)
+    return ok(get_recommendations(user_id, topK))
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run("app.main:app", host="0.0.0.0", port=settings.algo_port, reload=True)
