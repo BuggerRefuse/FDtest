@@ -37,7 +37,10 @@ async def _get(actor: Actor, path: str, params: dict | None = None) -> Any:
         raise PlatformError(f"web-backend unreachable: {exc}") from exc
     if resp.status_code >= 400:
         raise PlatformError(f"GET {path} -> {resp.status_code}: {resp.text[:200]}")
-    body = resp.json()
+    try:
+        body = resp.json()
+    except ValueError as exc:
+        raise PlatformError(f"GET {path} -> non-JSON response: {resp.text[:120]}") from exc
     # 统一响应 {code, message, data}
     if isinstance(body, dict) and "data" in body:
         if body.get("code") not in (0, None):
@@ -76,17 +79,24 @@ async def _delete(actor: Actor, path: str) -> Any:
 
 async def list_scenarios(actor: Actor) -> list[dict]:
     data = await _get(actor, "/api/scenarios")
-    return data or []
+    if isinstance(data, dict):
+        data = data.get("items") or data.get("scenarios") or []
+    return [x for x in (data or []) if isinstance(x, dict)]
 
 
 async def get_progress(actor: Actor) -> list[dict]:
+    """web-backend 返回 {solvedCount,totalScenarios,items:[...]}，这里统一成 list[dict]。"""
     data = await _get(actor, "/api/progress")
-    return data or []
+    if isinstance(data, dict):
+        data = data.get("items") or data.get("progress") or []
+    return [x for x in (data or []) if isinstance(x, dict)]
 
 
 async def list_instances(actor: Actor) -> list[dict]:
     data = await _get(actor, "/api/instances")
-    return data or []
+    if isinstance(data, dict):
+        data = data.get("items") or data.get("instances") or []
+    return [x for x in (data or []) if isinstance(x, dict)]
 
 
 async def launch_scenario(actor: Actor, scene_id: str) -> dict:

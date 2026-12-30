@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 from typing import Any
 
 from . import platform_client as pc
@@ -160,6 +161,7 @@ async def _dispatch_tool(name: str, args: dict, actor: Actor, scene_id: str) -> 
 # ---------------- 对外用例 ----------------
 
 async def chat(actor: Actor, scene_id: str, message: str, session_id: str | None = None) -> dict:
+    session_id = session_id or uuid.uuid4().hex[:16]
     scene_context = format_scene_context(scene_id)
     history = await store.get_session_history(actor.user_id, scene_id, session_id)
     hint_count = await store.get_hint_count(actor.user_id, scene_id)
@@ -199,7 +201,7 @@ async def chat(actor: Actor, scene_id: str, message: str, session_id: str | None
                 "content": json.dumps(observation, ensure_ascii=False)[:4000],
             })
 
-    return {"answer": "抱歉，本次分析步骤过多，请换一种问法再试一次。", "toolCalls": tool_trace, "hintLevel": None}
+    return {"answer": "抱歉，本次分析步骤过多，请换一种问法再试一次。", "toolCalls": tool_trace, "hintLevel": None, "sessionId": session_id}
 
 
 async def hint(actor: Actor, scene_id: str, message: str = "") -> dict:
