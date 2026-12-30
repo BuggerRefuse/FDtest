@@ -11,5 +11,6 @@
     <modules>
         <module>web-backend</module>
         <module>scheduler-service</module>
+        <module>gateway</module>
     </modules>
 </project>
