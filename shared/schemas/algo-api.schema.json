@@ -50,7 +50,21 @@
         "timeAnalysis": { "type": ["object", "string", "null"] },
         "hintAnalysis": { "type": ["object", "string", "null"] },
         "suggestions": { "type": "array", "items": { "type": ["string", "object"] } },
-        "markdown": { "type": ["string", "null"] }
+        "markdown": { "type": ["string", "null"] },
+        "abilityRadar": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dimension": { "type": "string" },
+              "score": { "type": "number" },
+              "evidence": { "type": "string" }
+            }
+          }
+        },
+        "difficultyPreference": { "type": ["string", "object"] },
+        "errorPatterns": { "type": "array", "items": { "type": ["string", "object"] } },
+        "helpTendency": { "type": ["string", "object"] }
       }
     },
     "RecommendationItem": {

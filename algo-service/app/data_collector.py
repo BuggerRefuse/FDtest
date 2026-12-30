@@ -294,7 +294,11 @@ def collect_stats(user_id: int) -> dict[str, Any]:
         chat_count = int(ev.get("chats", 0))
         complete_count = int(ev.get("completes", 0))
         practiced = progress_state != "not_started"
-        minutes = _duration_minutes(instances, solved, first_solved_at, now) if instances else 0.0
+        explicit_seconds = int(progress.get("time_spent_seconds") or 0)
+        if explicit_seconds > 0:
+            minutes = round(explicit_seconds / 60, 1)
+        else:
+            minutes = _duration_minutes(instances, solved, first_solved_at, now) if instances else 0.0
 
         record = {
             "sceneId": scene_id,
@@ -320,6 +324,7 @@ def collect_stats(user_id: int) -> dict[str, Any]:
                 if isinstance(progress.get("updated_at"), datetime) else None
             ),
             "timeSpentMinutes": minutes,
+            "timeSpentSeconds": explicit_seconds,
         }
         scenes.append(record)
 

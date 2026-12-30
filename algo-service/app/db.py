@@ -68,7 +68,8 @@ def fetch_progress(user_id: int) -> list[dict[str, Any]]:
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(
             """
-            SELECT scene_id, instance_id, solved, attempts, first_solved_at, updated_at
+            SELECT scene_id, instance_id, solved, attempts, time_spent_seconds,
+                   first_solved_at, updated_at
             FROM challenge_progress
             WHERE user_id = %s
             ORDER BY updated_at ASC

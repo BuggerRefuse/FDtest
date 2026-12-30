@@ -3,7 +3,8 @@
 对应接口：GET /report/{userId}（经网关为 /algo/report/{userId}）。
 返回字段与 shared/schemas/algo-api.schema.json 的 ReportView 对齐：
     userId, generatedAt, summary, progress, strengths, weaknesses,
-    timeAnalysis, hintAnalysis, suggestions, markdown
+    timeAnalysis, hintAnalysis, suggestions, markdown,
+    abilityRadar, difficultyPreference, errorPatterns, helpTendency
 """
 from __future__ import annotations
 
@@ -100,10 +101,53 @@ def _build_markdown(report: dict[str, Any], profile: dict[str, Any]) -> str:
     lines.append("")
     lines.append("## 能力雷达")
     lines.append("")
-    lines.append("| 能力维度 | 得分（0-100） |")
-    lines.append("| --- | --- |")
+    lines.append("| 能力维度 | 得分（0-100） | 得分依据 |")
+    lines.append("| --- | --- | --- |")
     for item in profile.get("abilityRadar") or []:
-        lines.append(f"| {item.get('dimension')} | {item.get('score')} |")
+        lines.append(
+            f"| {item.get('dimension')} | {item.get('score')} | "
+            f"{str(item.get('evidence') or '').replace('|', '/')} |"
+        )
+    lines.append("")
+    difficulty = profile.get("difficultyPreference") or {}
+    preferred = str(difficulty.get("preferred") or "unknown")
+    lines.append("## 难度偏好")
+    lines.append("")
+    lines.append(f"- 偏好：{DIFFICULTY_CN.get(preferred, preferred)}")
+    distribution = difficulty.get("distribution") or {}
+    if distribution:
+        detail = "、".join(
+            f"{DIFFICULTY_CN.get(str(key), str(key))} {value} 个"
+            for key, value in distribution.items()
+        )
+        lines.append(f"- 已练难度分布：{detail}")
+    if difficulty.get("rationale"):
+        lines.append(f"- 依据：{difficulty.get('rationale')}")
+    lines.append("")
+    lines.append("## 常见错误模式")
+    lines.append("")
+    patterns = profile.get("errorPatterns") or []
+    if patterns:
+        for item in patterns:
+            lines.append(
+                f"- [{item.get('severity', 'low')}] {item.get('pattern', '')}"
+                f"（{item.get('evidence', '')}）"
+            )
+    else:
+        lines.append("- 暂无")
+    lines.append("")
+    lines.append("## 求助倾向")
+    lines.append("")
+    help_tendency = profile.get("helpTendency") or {}
+    help_level = str(help_tendency.get("level") or "unknown")
+    lines.append(f"- 判定：{HELP_LEVEL_CN.get(help_level, help_level)}")
+    lines.append(
+        f"- 提示 {int(help_tendency.get('hintCount') or 0)} 次、"
+        f"AI 对话 {int(help_tendency.get('chatCount') or 0)} 次、"
+        f"代完成 {int(help_tendency.get('completeCount') or 0)} 次"
+    )
+    if help_tendency.get("rationale"):
+        lines.append(f"- 依据：{help_tendency.get('rationale')}")
     lines.append("")
     lines.append("## 优势")
     lines.append("")
@@ -191,6 +235,10 @@ def build_report(user_id: int) -> dict[str, Any]:
         "timeAnalysis": time_analysis,
         "hintAnalysis": hint_analysis,
         "suggestions": suggestions,
+        "abilityRadar": profile.get("abilityRadar") or [],
+        "difficultyPreference": profile.get("difficultyPreference") or {},
+        "errorPatterns": profile.get("errorPatterns") or [],
+        "helpTendency": profile.get("helpTendency") or {},
     }
     report["markdown"] = _build_markdown(report, profile)
     return report

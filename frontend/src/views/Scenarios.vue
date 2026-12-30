@@ -141,7 +141,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Refresh, VideoPlay } from '@element-plus/icons-vue'
 import {
@@ -151,7 +151,8 @@ import {
   launchScenario,
   releaseInstance,
   prepareInstanceAccess,
-  submitFlag
+  submitFlag,
+  recordPageView
 } from '../api/scenarios'
 
 const scenarios = ref([])
@@ -238,11 +239,71 @@ const startPolling = () => {
 }
 
 const openDetail = (scene) => {
+  beginSceneVisit(scene)
   current.value = scene
   flag.value = ''
   submitResult.value = null
   dialogVisible.value = true
 }
+
+// 页面访问与停留埋点：打开场景详情时计时，关闭弹窗/切出标签页/离开页面时上报
+let trackedSceneId = null
+let trackedPath = ''
+let visitStartedAt = 0
+let accumulatedMs = 0
+
+const pauseSceneVisit = () => {
+  if (visitStartedAt) {
+    accumulatedMs += Date.now() - visitStartedAt
+    visitStartedAt = 0
+  }
+}
+
+const resumeSceneVisit = () => {
+  if (trackedSceneId && !visitStartedAt) {
+    visitStartedAt = Date.now()
+  }
+}
+
+const flushSceneVisit = () => {
+  if (!trackedSceneId) return
+  const elapsed = accumulatedMs + (visitStartedAt ? Date.now() - visitStartedAt : 0)
+  const dwellSeconds = Math.max(0, Math.round(elapsed / 1000))
+  recordPageView({
+    sceneId: trackedSceneId,
+    dwellSeconds,
+    path: trackedPath || window.location.pathname
+  })
+  trackedSceneId = null
+  trackedPath = ''
+  visitStartedAt = 0
+  accumulatedMs = 0
+}
+
+const beginSceneVisit = (scene) => {
+  flushSceneVisit()
+  trackedSceneId = scene?.id || null
+  trackedPath = `${window.location.pathname}${window.location.search}`
+  visitStartedAt = Date.now()
+  accumulatedMs = 0
+}
+
+const handleVisibilityChange = () => {
+  if (document.hidden) {
+    pauseSceneVisit()
+  } else {
+    resumeSceneVisit()
+  }
+}
+
+const handlePageHide = () => {
+  pauseSceneVisit()
+  flushSceneVisit()
+}
+
+watch(dialogVisible, (visible) => {
+  if (!visible) flushSceneVisit()
+})
 
 const launch = async (scene) => {
   launching.value = true
@@ -318,8 +379,17 @@ const submit = async () => {
   }
 }
 
-onMounted(load)
-onUnmounted(stopPolling)
+onMounted(() => {
+  load()
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  window.addEventListener('pagehide', handlePageHide)
+})
+onUnmounted(() => {
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+  window.removeEventListener('pagehide', handlePageHide)
+  flushSceneVisit()
+  stopPolling()
+})
 </script>
 
 <style scoped>

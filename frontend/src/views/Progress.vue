@@ -28,6 +28,9 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
+        <el-table-column label="场景用时" width="120">
+          <template #default="{ row }">{{ formatDuration(row.timeSpentSeconds) }}</template>
+        </el-table-column>
         <el-table-column label="AI 代完成" width="110">
           <template #default="{ row }">
             <el-tag v-if="row.agentCompleted" type="danger" effect="plain">
@@ -66,12 +69,23 @@ const rows = computed(() => {
       score: item?.score ?? null,
       agentCompleted: !!item?.agentCompleted,
       agentPenalty: item?.agentPenalty || 0,
+      timeSpentSeconds: item?.timeSpentSeconds || 0,
       firstSolvedAt: item?.firstSolvedAt
     }
   })
 })
 
 const formatTime = (value) => (value ? String(value).replace('T', ' ').slice(0, 19) : '-')
+const formatDuration = (seconds) => {
+  const total = Math.max(0, Math.round(Number(seconds) || 0))
+  if (total < 60) return total > 0 ? `${total} 秒` : '-'
+  const minutes = Math.floor(total / 60)
+  const remain = total % 60
+  if (minutes < 60) return remain ? `${minutes} 分 ${remain} 秒` : `${minutes} 分钟`
+  const hours = Math.floor(minutes / 60)
+  const restMinutes = minutes % 60
+  return restMinutes ? `${hours} 小时 ${restMinutes} 分` : `${hours} 小时`
+}
 
 const load = async () => {
   loading.value = true

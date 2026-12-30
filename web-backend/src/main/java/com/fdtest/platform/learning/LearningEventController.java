@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -49,6 +50,39 @@ public class LearningEventController {
         boolean admin = "ADMIN".equalsIgnoreCase(actor.role());
         return ApiResponse.ok(service.search(actor.id(), admin, userId, sceneId, eventType, result,
                 from, to, page, size));
+    }
+
+    @PostMapping("/api/logs/page-view")
+    public ApiResponse<LearningEventView> pageView(
+            @RequestBody Map<String, Object> body,
+            Authentication authentication) {
+        Actor actor = Actor.from(authentication);
+        if (body == null) {
+            throw new BusinessException(400, "request body is required");
+        }
+        String sceneId = stringValue(body.get("sceneId"));
+        if (sceneId == null || sceneId.isBlank()) {
+            throw new BusinessException(400, "sceneId is required");
+        }
+        sceneId = sceneId.trim();
+        if (sceneId.length() > 64) {
+            throw new BusinessException(400, "sceneId is too long");
+        }
+        String path = stringValue(body.get("path"));
+        if (path != null && path.length() > 255) {
+            path = path.substring(0, 255);
+        }
+        int dwellSeconds = parseDwellSeconds(body.get("dwellSeconds"));
+        if (dwellSeconds > 0) {
+            progressService.addSceneTime(actor.id(), sceneId, dwellSeconds);
+        }
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("path", path == null ? "" : path);
+        payload.put("dwellSeconds", dwellSeconds);
+        LearningEvent saved = service.record(
+                actor.id(), actor.username(), sceneId, "page_view", payload,
+                "info", null, null, "frontend", null, null);
+        return ApiResponse.ok(service.toView(saved));
     }
 
     @GetMapping("/api/agent/behavior-logs")
@@ -89,6 +123,27 @@ public class LearningEventController {
             return flag;
         }
         return !"false".equalsIgnoreCase(String.valueOf(value).trim());
+    }
+
+    private String stringValue(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private int parseDwellSeconds(Object value) {
+        if (value == null) {
+            return 0;
+        }
+        try {
+            double parsed = value instanceof Number number
+                    ? number.doubleValue()
+                    : Double.parseDouble(String.valueOf(value).trim());
+            if (!Double.isFinite(parsed) || parsed <= 0) {
+                return 0;
+            }
+            return (int) Math.min(Math.round(parsed), ProgressService.MAX_SCENE_TIME_PER_REPORT);
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
     }
 
     private void requireInternalToken(String token) {

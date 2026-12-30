@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS challenge_progress (
     score           INT          NOT NULL DEFAULT 100,
     agent_completed TINYINT(1)   NOT NULL DEFAULT 0,
     agent_penalty   INT          NOT NULL DEFAULT 0,
+    time_spent_seconds BIGINT    NOT NULL DEFAULT 0,
     first_solved_at DATETIME     DEFAULT NULL,
     updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),

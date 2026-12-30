@@ -48,6 +48,10 @@ public class ChallengeProgress {
             columnDefinition = "INT NOT NULL DEFAULT 0")
     private int agentPenalty = 0;
 
+    @Column(name = "time_spent_seconds", nullable = false,
+            columnDefinition = "BIGINT NOT NULL DEFAULT 0")
+    private long timeSpentSeconds = 0;
+
     @Column(name = "first_solved_at")
     private LocalDateTime firstSolvedAt;
 
@@ -136,6 +140,14 @@ public class ChallengeProgress {
 
     public void setAgentPenalty(int agentPenalty) {
         this.agentPenalty = agentPenalty;
+    }
+
+    public long getTimeSpentSeconds() {
+        return timeSpentSeconds;
+    }
+
+    public void setTimeSpentSeconds(long timeSpentSeconds) {
+        this.timeSpentSeconds = timeSpentSeconds;
     }
 
     public LocalDateTime getFirstSolvedAt() {

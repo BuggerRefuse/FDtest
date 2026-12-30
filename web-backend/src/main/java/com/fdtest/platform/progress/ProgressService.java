@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 public class ProgressService {
 
     public static final int AGENT_COMPLETE_PENALTY = 20;
+    public static final int MAX_SCENE_TIME_PER_REPORT = 4 * 3600;
 
     private final ChallengeProgressRepository repository;
     private final ScenarioCatalogService catalogService;
@@ -69,6 +70,27 @@ public class ProgressService {
         return progress.getScore();
     }
 
+    /**
+     * 累计用户在该场景页面的有效停留时长（由前端页面停留埋点上报，单次最多累计 4 小时）。
+     */
+    @Transactional
+    public long addSceneTime(Long userId, String sceneId, int seconds) {
+        if (userId == null || sceneId == null || sceneId.isBlank() || seconds <= 0) {
+            return 0;
+        }
+        int boundedSeconds = Math.min(seconds, MAX_SCENE_TIME_PER_REPORT);
+        ChallengeProgress progress = repository.findByUserIdAndSceneId(userId, sceneId)
+                .orElseGet(() -> {
+                    ChallengeProgress created = new ChallengeProgress();
+                    created.setUserId(userId);
+                    created.setSceneId(sceneId);
+                    return created;
+                });
+        progress.setTimeSpentSeconds(progress.getTimeSpentSeconds() + boundedSeconds);
+        repository.save(progress);
+        return progress.getTimeSpentSeconds();
+    }
+
     @Transactional(readOnly = true)
     public Set<String> solvedSceneIds(Long userId) {
         return repository.findByUserIdOrderByUpdatedAtDesc(userId).stream()
@@ -83,6 +105,7 @@ public class ProgressService {
                 .map(progress -> new ProgressItemView(
                         progress.getSceneId(), progress.isSolved(), progress.getAttempts(),
                         progress.getScore(), progress.isAgentCompleted(), progress.getAgentPenalty(),
+                        progress.getTimeSpentSeconds(),
                         progress.getInstanceId(), progress.getFirstSolvedAt(), progress.getUpdatedAt()))
                 .toList();
         long solvedCount = items.stream().filter(ProgressItemView::solved).count();
