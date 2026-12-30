@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import httpx
@@ -33,6 +34,24 @@ def check(cond: bool, label: str, detail: str = "") -> None:
         raise SystemExit(1)
     PASSED.append(label)
     print(f"[PASS] {label}")
+
+
+def reset_event_file() -> None:
+    if EVENT_FILE.exists():
+        EVENT_FILE.unlink()
+
+
+@contextmanager
+def isolated_event_file():
+    backup = EVENT_FILE.read_bytes() if EVENT_FILE.exists() else None
+    reset_event_file()
+    try:
+        yield
+    finally:
+        reset_event_file()
+        if backup is not None:
+            EVENT_FILE.parent.mkdir(parents=True, exist_ok=True)
+            EVENT_FILE.write_bytes(backup)
 
 
 def start_agent(event_mode: str) -> subprocess.Popen:
@@ -82,6 +101,7 @@ def post(path: str, payload: dict, uid: int | None = 2):
 
 def phase_internal() -> None:
     print("\n========== 阶段一：事件上报到组员2内部接口 ==========")
+    reset_event_file()
     fs.RECEIVED_EVENTS.clear()
     proc = start_agent("internal")
     try:
@@ -181,8 +201,7 @@ def phase_internal() -> None:
 
 def phase_fallback() -> None:
     print("\n========== 阶段二：无内部接口时事件落本地 JSONL ==========")
-    if EVENT_FILE.exists():
-        EVENT_FILE.unlink()
+    reset_event_file()
     proc = start_agent("fallback")
     try:
         r = post("/agent/chat", {"sceneId": "sqli-java-spring", "message": "帮我看看日志", "sessionId": "s9"})
@@ -201,6 +220,7 @@ if __name__ == "__main__":
     fs.start_in_thread(fs.fake_web, 28080)
     fs.start_in_thread(fs.fake_llm, 28081)
     time.sleep(0.8)
-    phase_internal()
-    phase_fallback()
+    with isolated_event_file():
+        phase_internal()
+        phase_fallback()
     print(f"\n全部通过：{len(PASSED)} 项断言")
