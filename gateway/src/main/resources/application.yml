@@ -49,6 +49,15 @@ spring:
           globalcors:
             add-to-simple-url-handler-mapping: true
             cors-configurations:
+              # 靶场实例是平台反代进来的独立 Web 应用，浏览器提交表单时可能带上
+              # Origin: null 或实例自身来源，不能受平台 CORS 白名单约束，否则网关
+              # 会直接返回 403（表现为“登录页输什么都拒绝访问”）。
+              '[/instance/**]':
+                allowedOriginPatterns: "*"
+                allowedMethods: "*"
+                allowedHeaders: "*"
+                allowCredentials: true
+                maxAge: 3600
               '[/**]':
                 allowedOriginPatterns: ${GATEWAY_ALLOWED_ORIGINS:http://localhost:8088,http://127.0.0.1:8088,http://localhost:5173,http://127.0.0.1:5173}
                 allowedMethods:
