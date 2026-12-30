@@ -1,0 +1,1 @@
+import{h as e}from"./http-DI3e4dLR.js";const a=s=>e.get("/admin/users",{params:s}),n=(s,r)=>e.patch(`/admin/users/${s}`,r),o=(s,r)=>e.post(`/admin/users/${s}/reset-password`,r),d=()=>e.get("/admin/resources");export{d as a,a as f,o as r,n as u};

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fdtest.local/schemas/agent-api.schema.json",
+  "title": "AgentApiDtos",
+  "description": "DTO contract for agent-service APIs exposed through gateway /api/assistant/** and /agent/**.",
+  "$defs": {
+    "ChatRequest": {
+      "type": "object",
+      "required": ["sceneId", "message"],
+      "properties": {
+        "sceneId": { "type": "string" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "sessionId": { "type": ["string", "null"] }
+      }
+    },
+    "ChatResponse": {
+      "type": "object",
+      "required": ["answer"],
+      "properties": {
+        "answer": { "type": "string" },
+        "toolCalls": { "type": "array", "items": { "type": "object" } },
+        "hintLevel": { "type": ["integer", "null"] },
+        "sessionId": { "type": ["string", "null"] }
+      }
+    },
+    "HintRequest": {
+      "type": "object",
+      "required": ["sceneId"],
+      "properties": {
+        "sceneId": { "type": "string" },
+        "message": { "type": ["string", "null"] }
+      }
+    },
+    "HintResponse": {
+      "type": "object",
+      "required": ["sceneId", "level", "hintCount", "hint", "shouldComplete"],
+      "properties": {
+        "sceneId": { "type": "string" },
+        "level": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "hintCount": { "type": "integer", "minimum": 1 },
+        "hint": { "type": "string" },
+        "shouldComplete": { "type": "boolean" }
+      }
+    },
+    "CompleteRequest": {
+      "type": "object",
+      "required": ["sceneId"],
+      "properties": {
+        "sceneId": { "type": "string" },
+        "force": { "type": "boolean", "default": false }
+      }
+    },
+    "CompleteResponse": {
+      "type": "object",
+      "required": ["sceneId", "report", "scorePenalty"],
+      "properties": {
+        "sceneId": { "type": "string" },
+        "hintCount": { "type": "integer" },
+        "report": { "type": "string" },
+        "scorePenalty": { "type": "boolean" }
+      }
+    },
+    "BehaviorLogItem": {
+      "type": "object",
+      "required": ["eventId", "eventType", "sceneId", "payload", "passed", "submitTime", "instanceId"],
+      "properties": {
+        "eventId": { "type": "string" },
+        "eventType": { "type": "string" },
+        "sceneId": { "type": "string" },
+        "payload": { "type": ["string", "object", "null"] },
+        "passed": { "type": "boolean" },
+        "result": { "type": "string" },
+        "submitTime": { "type": "string", "format": "date-time" },
+        "instanceId": { "type": ["string", "null"] }
+      }
+    },
+    "AgentEventRequest": {
+      "type": "object",
+      "required": ["type", "userId"],
+      "properties": {
+        "eventId": { "type": "string" },
+        "ts": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["ai_chat", "hint_use", "agent_complete"] },
+        "userId": { "type": "integer" },
+        "sceneId": { "type": ["string", "null"] },
+        "message": { "type": "string" },
+        "answer": { "type": "string" },
+        "hint": { "type": "string" },
+        "report": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

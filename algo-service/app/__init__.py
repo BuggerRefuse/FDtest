@@ -1,0 +1,1 @@
+"""Minimal mock algo service for FDtest."""

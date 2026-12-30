@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fdtest.local/schemas/learning-event.schema.json",
+  "title": "LearningEvent",
+  "description": "Unified learning and behavior event contract shared by web-backend, agent-service and algo-service.",
+  "type": "object",
+  "required": ["eventId", "userId", "timestamp", "eventType", "result"],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Globally unique event identifier."
+    },
+    "userId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "username": {
+      "type": ["string", "null"]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "challenge_submit",
+        "flag_success",
+        "ai_chat",
+        "hint_use",
+        "agent_complete",
+        "page_view",
+        "instance_launch",
+        "instance_release"
+      ]
+    },
+    "sceneId": {
+      "type": ["string", "null"]
+    },
+    "instanceId": {
+      "type": ["string", "null"]
+    },
+    "payload": {
+      "type": ["string", "object", "null"],
+      "description": "Submitted payload, user message, hint text or structured event details."
+    },
+    "result": {
+      "type": "string",
+      "enum": ["success", "fail", "info"]
+    },
+    "passed": {
+      "type": ["boolean", "null"]
+    },
+    "source": {
+      "type": ["string", "null"],
+      "enum": ["web-backend", "agent-service", "frontend", "algo-service", null]
+    }
+  },
+  "additionalProperties": false
+}

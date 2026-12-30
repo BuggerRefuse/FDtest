@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fdtest.local/schemas/algo-api.schema.json",
+  "title": "AlgoApiDtos",
+  "description": "DTO contract for algo-service APIs exposed through gateway /api/algo/** (StripPrefix=1 -> /profile, /report, /recommend).",
+  "$defs": {
+    "BuildProfileRequest": {
+      "type": "object",
+      "properties": {
+        "userId": { "type": ["integer", "null"] },
+        "force": { "type": "boolean", "default": false }
+      }
+    },
+    "ProfileView": {
+      "type": "object",
+      "required": ["userId", "dimensions", "difficultyPreference", "errorPatterns", "helpTendency"],
+      "properties": {
+        "userId": { "type": "integer" },
+        "username": { "type": ["string", "null"] },
+        "updatedAt": { "type": ["string", "null"], "format": "date-time" },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "score"],
+            "properties": {
+              "name": { "type": "string" },
+              "score": { "type": "number", "minimum": 0, "maximum": 100 },
+              "solved": { "type": "integer" },
+              "attempts": { "type": "integer" }
+            }
+          }
+        },
+        "difficultyPreference": { "type": ["string", "object"] },
+        "errorPatterns": { "type": "array", "items": { "type": ["string", "object"] } },
+        "helpTendency": { "type": ["string", "object"] },
+        "summary": { "type": ["string", "null"] }
+      }
+    },
+    "ReportView": {
+      "type": "object",
+      "required": ["userId", "generatedAt", "summary", "strengths", "weaknesses", "suggestions"],
+      "properties": {
+        "userId": { "type": "integer" },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "summary": { "type": "string" },
+        "progress": { "type": "object" },
+        "strengths": { "type": "array", "items": { "type": ["string", "object"] } },
+        "weaknesses": { "type": "array", "items": { "type": ["string", "object"] } },
+        "timeAnalysis": { "type": ["object", "string", "null"] },
+        "hintAnalysis": { "type": ["object", "string", "null"] },
+        "suggestions": { "type": "array", "items": { "type": ["string", "object"] } },
+        "markdown": { "type": ["string", "null"] }
+      }
+    },
+    "RecommendationItem": {
+      "type": "object",
+      "required": ["sceneId", "reason"],
+      "properties": {
+        "sceneId": { "type": "string" },
+        "sceneName": { "type": ["string", "null"] },
+        "score": { "type": ["number", "null"] },
+        "rank": { "type": ["integer", "null"] },
+        "reason": { "type": "string" },
+        "difficulty": { "type": ["string", "null"] }
+      }
+    },
+    "RecommendationList": {
+      "type": "object",
+      "required": ["userId", "items"],
+      "properties": {
+        "userId": { "type": "integer" },
+        "model": { "type": ["string", "null"] },
+        "generatedAt": { "type": ["string", "null"], "format": "date-time" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/RecommendationItem" }
+        }
+      }
+    }
+  }
+}

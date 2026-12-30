@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fdtest.local/schemas/scheduler-api.schema.json",
+  "title": "SchedulerApiDtos",
+  "description": "Service-to-service DTO contract between web-backend, gateway and scheduler-service. Instance wire fields are snake_case; stats aggregate keys are camelCase.",
+  "$defs": {
+    "LaunchRequest": {
+      "type": "object",
+      "required": ["scene_id"],
+      "properties": {
+        "scene_id": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "SchedulerInstance": {
+      "type": "object",
+      "required": ["instance_id", "scene_id", "access_url", "status", "created_at", "expires_at"],
+      "properties": {
+        "instance_id": { "type": "string", "pattern": "^inst-[a-z0-9]+$" },
+        "scene_id": { "type": "string" },
+        "access_url": { "type": "string", "pattern": "^/instance/" },
+        "status": { "type": "string", "enum": ["starting", "running", "failed", "expired", "stopped"] },
+        "created_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "AdminInstance": {
+      "type": "object",
+      "required": ["instance_id", "scene_id", "access_url", "status", "created_at", "expires_at"],
+      "properties": {
+        "instance_id": { "type": "string" },
+        "scene_id": { "type": "string" },
+        "access_url": { "type": "string" },
+        "status": { "type": "string" },
+        "owner_id": { "type": "integer" },
+        "owner_username": { "type": "string" },
+        "host_port": { "type": ["integer", "null"] },
+        "created_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "VerifyRequest": {
+      "type": "object",
+      "required": ["flag"],
+      "properties": {
+        "flag": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "VerifyResponse": {
+      "type": "object",
+      "required": ["passed"],
+      "properties": {
+        "passed": { "type": "boolean" }
+      }
+    },
+    "SchedulerStats": {
+      "type": "object",
+      "required": ["totalInstances", "activeInstances", "maxInstancesPerUser", "maxInstancesTotal", "instances", "containers"],
+      "properties": {
+        "totalInstances": { "type": "integer" },
+        "activeInstances": { "type": "integer" },
+        "maxInstancesPerUser": { "type": "integer" },
+        "maxInstancesTotal": { "type": "integer" },
+        "instances": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AdminInstance" }
+        },
+        "containers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "cpuPercent", "memoryUsage", "memoryPercent"],
+            "properties": {
+              "name": { "type": "string" },
+              "cpuPercent": { "type": "number" },
+              "memoryUsage": { "type": "string" },
+              "memoryPercent": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "SchedulerError": {
+      "type": "object",
+      "required": ["code", "message", "data"],
+      "properties": {
+        "code": { "type": "integer" },
+        "message": { "type": "string" },
+        "data": { "type": "null" }
+      }
+    }
+  }
+}
