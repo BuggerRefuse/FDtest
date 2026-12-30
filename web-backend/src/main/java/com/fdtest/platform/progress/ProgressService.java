@@ -12,6 +12,8 @@ import java.util.stream.Collectors;
 @Service
 public class ProgressService {
 
+    public static final int AGENT_COMPLETE_PENALTY = 20;
+
     private final ChallengeProgressRepository repository;
     private final ScenarioCatalogService catalogService;
 
@@ -41,6 +43,32 @@ public class ProgressService {
         return passed;
     }
 
+    /**
+     * 记录 AI 代完成并扣减该场景得分（同一用户同一场景只扣一次）。
+     * 事件由 agent-service 通过 /internal/agent-events 上报，保证画像与进度两端闭环。
+     */
+    @Transactional
+    public int applyAgentCompletionPenalty(Long userId, String sceneId) {
+        if (userId == null || sceneId == null || sceneId.isBlank()) {
+            return 0;
+        }
+        ChallengeProgress progress = repository.findByUserIdAndSceneId(userId, sceneId)
+                .orElseGet(() -> {
+                    ChallengeProgress created = new ChallengeProgress();
+                    created.setUserId(userId);
+                    created.setSceneId(sceneId);
+                    return created;
+                });
+        if (!progress.isAgentCompleted()) {
+            int baseScore = progress.getScore() > 0 ? progress.getScore() : 100;
+            progress.setAgentCompleted(true);
+            progress.setAgentPenalty(AGENT_COMPLETE_PENALTY);
+            progress.setScore(Math.max(0, baseScore - AGENT_COMPLETE_PENALTY));
+            repository.save(progress);
+        }
+        return progress.getScore();
+    }
+
     @Transactional(readOnly = true)
     public Set<String> solvedSceneIds(Long userId) {
         return repository.findByUserIdOrderByUpdatedAtDesc(userId).stream()
@@ -54,6 +82,7 @@ public class ProgressService {
         List<ProgressItemView> items = repository.findByUserIdOrderByUpdatedAtDesc(userId).stream()
                 .map(progress -> new ProgressItemView(
                         progress.getSceneId(), progress.isSolved(), progress.getAttempts(),
+                        progress.getScore(), progress.isAgentCompleted(), progress.getAgentPenalty(),
                         progress.getInstanceId(), progress.getFirstSolvedAt(), progress.getUpdatedAt()))
                 .toList();
         long solvedCount = items.stream().filter(ProgressItemView::solved).count();

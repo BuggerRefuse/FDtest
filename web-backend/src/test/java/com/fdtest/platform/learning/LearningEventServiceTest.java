@@ -96,6 +96,25 @@ class LearningEventServiceTest {
     }
 
     @Test
+    void recordAgentEventPreservesScorePenaltyInPayload() {
+        User user = new User();
+        user.setId(7L);
+        user.setUsername("tester01");
+        when(userRepository.findById(7L)).thenReturn(Optional.of(user));
+
+        LearningEvent saved = service.recordAgentEvent(Map.of(
+                "type", "agent_complete",
+                "userId", 7,
+                "sceneId", "sqli-java-spring",
+                "hintCount", 3,
+                "scorePenalty", true,
+                "report", "report body"));
+
+        assertThat(saved.getEventType()).isEqualTo("agent_complete");
+        assertThat(saved.getPayload()).contains("\"scorePenalty\":true");
+    }
+
+    @Test
     void queryFilterConvertsUtcBoundaryToServerLocalTime() {
         LocalDateTime from = service.parseTimestamp("2026-12-30T00:00:00Z");
         LocalDateTime expected = LocalDateTime.ofInstant(

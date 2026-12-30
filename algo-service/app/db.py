@@ -124,6 +124,32 @@ def fetch_learning_events(user_id: int, limit: int = 200) -> list[dict[str, Any]
         return []
 
 
+def fetch_agent_events(user_id: int, limit: int = 2000) -> list[dict[str, Any]]:
+    """读取 learning_event 中 Agent 上报的三类行为事件（画像统计主数据源）。
+
+    agent-service 配置 INTERNAL_EVENT_URL 后只把事件写入该表，不再写 JSONL；
+    因此画像采集优先从 MySQL 聚合，查询失败或表不存在时返回空列表，由调用方
+    降级读取本地 JSONL。
+    """
+    try:
+        with get_connection() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT event_id, scene_id, event_type, payload, created_at
+                FROM learning_event
+                WHERE user_id = %s
+                  AND scene_id IS NOT NULL AND scene_id <> ''
+                  AND event_type IN ('ai_chat', 'hint_use', 'agent_complete')
+                ORDER BY created_at ASC, id ASC
+                LIMIT %s
+                """,
+                (user_id, int(limit)),
+            )
+            return list(cur.fetchall())
+    except Exception:
+        return []
+
+
 # ---------------- 画像表（读写） ----------------
 
 def fetch_cached_profile(user_id: int) -> dict[str, Any] | None:

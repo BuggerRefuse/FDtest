@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -136,8 +137,17 @@ async def append_session_messages(
 
 
 async def emit_event(event: dict[str, Any]) -> None:
-    """写入一条 Agent 行为事件（用户提问/提示/代完成），供日志与画像模块消费。"""
-    event = {"ts": dt.datetime.now(dt.timezone.utc).isoformat(), **event}
+    """写入一条 Agent 行为事件（用户提问/提示/代完成），供日志与画像模块消费。
+
+    配置 INTERNAL_EVENT_URL 且上报成功时只写后端 learning_event（MySQL），
+    画像服务（algo-service）会优先从 MySQL 聚合这些事件；上报失败或未配置时
+    才降级追加 JSONL，避免同一事件被重复计数。
+    """
+    event = {
+        "eventId": f"agt-{uuid.uuid4().hex[:16]}",
+        "ts": dt.datetime.now(dt.timezone.utc).isoformat(),
+        **event,
+    }
     if settings.internal_event_url:
         try:
             async with httpx.AsyncClient(timeout=5) as client:

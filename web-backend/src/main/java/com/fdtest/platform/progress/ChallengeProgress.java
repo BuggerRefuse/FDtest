@@ -37,6 +37,17 @@ public class ChallengeProgress {
     @Column(nullable = false)
     private int attempts = 0;
 
+    @Column(nullable = false, columnDefinition = "INT NOT NULL DEFAULT 100")
+    private int score = 100;
+
+    @Column(name = "agent_completed", nullable = false,
+            columnDefinition = "TINYINT(1) NOT NULL DEFAULT 0")
+    private boolean agentCompleted = false;
+
+    @Column(name = "agent_penalty", nullable = false,
+            columnDefinition = "INT NOT NULL DEFAULT 0")
+    private int agentPenalty = 0;
+
     @Column(name = "first_solved_at")
     private LocalDateTime firstSolvedAt;
 
@@ -101,6 +112,30 @@ public class ChallengeProgress {
 
     public void setAttempts(int attempts) {
         this.attempts = attempts;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public void setScore(int score) {
+        this.score = score;
+    }
+
+    public boolean isAgentCompleted() {
+        return agentCompleted;
+    }
+
+    public void setAgentCompleted(boolean agentCompleted) {
+        this.agentCompleted = agentCompleted;
+    }
+
+    public int getAgentPenalty() {
+        return agentPenalty;
+    }
+
+    public void setAgentPenalty(int agentPenalty) {
+        this.agentPenalty = agentPenalty;
     }
 
     public LocalDateTime getFirstSolvedAt() {

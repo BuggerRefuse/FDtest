@@ -268,6 +268,6 @@ async def complete(actor: Actor, scene_id: str) -> dict:
     await store.mark_completed(actor.user_id, scene_id)
     await store.emit_event(
         {"type": "agent_complete", "userId": actor.user_id, "sceneId": scene_id,
-         "hintCount": count, "report": report}
+         "hintCount": count, "scorePenalty": True, "report": report}
     )
     return {"sceneId": scene_id, "hintCount": count, "report": report, "scorePenalty": True}

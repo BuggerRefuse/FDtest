@@ -191,8 +191,8 @@ python tests\test_recommend.py          # 推荐算法单元测试
 | 做题记录 | `challenge_progress.solved / attempts / first_solved_at / updated_at` | 通关数、提交次数、失败次数 |
 | 耗时 | `challenge_instance.created_at / updated_at / status` + `first_solved_at` | 已通关取「首次通关 − 首次启动」；未通关取实例运行时长求和（近似值） |
 | 启动/释放次数 | `challenge_instance` 行数、`audit_log` 动作计数 | 练习活跃度 |
-| 提示次数 | Redis `agent:hint:{uid}:{scene}` 与 `agent_events.jsonl` 的 `hint_use` 取较大值 | 求助倾向、错误模式 |
-| 求助记录 | `agent-service/data/agent_events.jsonl` 的 `ai_chat` / `hint_use` / `agent_complete` | 求助倾向；代完成扣分信号 |
+| 提示次数 | Redis `agent:hint:{uid}:{scene}` 与 `learning_event`（无事件时降级 `agent_events.jsonl`）的 `hint_use` 取较大值 | 求助倾向、错误模式 |
+| 求助记录 | MySQL `learning_event` 的 `ai_chat` / `hint_use` / `agent_complete`（主数据源）；主库无事件时降级 `agent-service/data/agent_events.jsonl` | 求助倾向；代完成扣分信号 |
 | 场景类型 | `challenges/*/meta.json` | 难度、OWASP 分类、语言/框架、能力维度归属 |
 
 > 采集阶段**不读取聊天 message/answer 原文**，只统计事件次数，避免用户输入的提示注入内容影响画像，也避免泄露隐私。
@@ -215,15 +215,17 @@ python tests\test_recommend.py          # 推荐算法单元测试
 未练习的维度得 0 分；已练习维度：
 
 ```
-score = 100 × ( 0.60 × 通关率 + 0.25 × 提交效率 + 0.15 × 独立性 )
-通关率   = 该维度通关场景数 / 已练习场景数
-提交效率 = 该维度通关场景数 / 提交次数        （试错越少越高）
-独立性   = 1 − min(1, 提示次数 / max(提交次数, 已练习场景数))
+score = 100 × max(0, 0.60 × 通关率 + 0.25 × 提交效率 + 0.15 × 独立性 − 代完成扣分)
+通关率     = 该维度通关场景数 / 已练习场景数
+提交效率   = 该维度通关场景数 / 提交次数        （试错越少越高）
+独立性     = 1 − min(1, 提示次数 / max(提交次数, 已练习场景数))
+代完成扣分 = min(0.30, 0.15 × 该维度代完成次数)  （每次扣 15 分，最多扣 30 分）
 ```
 
 - **难度偏好**：按各难度已练习场景数取最大项；无数据为 `unknown`
 - **求助倾向**：`signal = hintRate + 0.5 × chatRate + (2 若使用过代完成)`；`<0.8 independent`、`0.8~2 moderate`、`≥2 dependent`
 - **错误模式**：提交失败占比 ≥50%、提示偏多、使用代完成、同一场景多次失败未通关、只玩 easy、只启动未提交等规则触发
+- **场景得分**：`challenge_progress.score` 初始 100 分，触发代完成时由后端按 `agent_complete + scorePenalty=true` 扣 20 分（同一用户同一场景只扣一次），并同步写入 `agent_completed / agent_penalty` 供进度页展示
 - **数据完整度**：已练习场景覆盖度（60%）+ 行为日志丰富度（40%），0~1
 
 ---

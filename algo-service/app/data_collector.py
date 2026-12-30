@@ -5,9 +5,10 @@
 2. MySQL.challenge_instance    —— 每个场景启动过多少次实例、启动/释放时间（用于估算耗时）
 3. MySQL.audit_log             —— 登录、启动、释放、提交等审计动作次数
 4. MySQL.sys_user              —— 用户名、昵称等基础信息
-5. agent-service/data/agent_events.jsonl —— AI 对话 / 分级提示 / 代完成事件
-6. Redis agent:hint:{uid}:{scene} —— 分级提示累计次数（与 JSONL 取较大值，防漏记）
-7. challenges/*/meta.json      —— 场景分类、难度、技术栈、能力维度归属
+5. MySQL.learning_event       —— AI 对话 / 分级提示 / 代完成事件（主数据源）
+6. agent-service/data/agent_events.jsonl —— 事件未上报成功时的本地降级数据源
+7. Redis agent:hint:{uid}:{scene} —— 分级提示累计次数（与事件统计取较大值，防漏记）
+8. challenges/*/meta.json      —— 场景分类、难度、技术栈、能力维度归属
 
 采集结果只包含统计量与事件计数，不把聊天原文、flag 等敏感内容放进画像输入。
 """
@@ -101,8 +102,28 @@ def load_scene_catalog() -> dict[str, dict[str, Any]]:
     return catalog
 
 
+def _count_agent_event(result: dict[str, Any], scene_id: str, ev_type: Any) -> None:
+    scene_bucket = result["byScene"].setdefault(scene_id, {"chats": 0, "hints": 0, "completes": 0})
+    result["total"] += 1
+    if ev_type == "ai_chat":
+        result["aiChats"] += 1
+        scene_bucket["chats"] += 1
+    elif ev_type == "hint_use":
+        result["hintEvents"] += 1
+        scene_bucket["hints"] += 1
+    elif ev_type == "agent_complete":
+        result["agentCompletes"] += 1
+        scene_bucket["completes"] += 1
+
+
 def _read_agent_events(user_id: int) -> dict[str, Any]:
-    """统计该用户的 Agent 行为事件（只统计元数据，不读取 message/answer 原文）。"""
+    """统计该用户的 Agent 行为事件（只统计元数据，不读取 message/answer 原文）。
+
+    数据源优先级：
+    1. MySQL.learning_event（agent-service 配置 INTERNAL_EVENT_URL 时写入的后端主库）；
+    2. 若主库尚无该用户的 Agent 事件，再降级读取本地 JSONL（未配置内部接口或上报失败）。
+    只要主库已有事件就只信任主库，避免与历史 JSONL 重复计数。
+    """
     result: dict[str, Any] = {
         "total": 0,
         "aiChats": 0,
@@ -110,6 +131,15 @@ def _read_agent_events(user_id: int) -> dict[str, Any]:
         "agentCompletes": 0,
         "byScene": {},
     }
+
+    for ev in db.fetch_agent_events(user_id):
+        scene_id = str(ev.get("scene_id") or "")
+        if not scene_id:
+            continue
+        _count_agent_event(result, scene_id, ev.get("event_type"))
+    if result["total"] > 0:
+        return result
+
     path = settings.events_file
     if not path.is_file():
         return result
@@ -131,18 +161,7 @@ def _read_agent_events(user_id: int) -> dict[str, Any]:
         scene_id = str(ev.get("sceneId") or "")
         if not scene_id:
             continue
-        scene_bucket = result["byScene"].setdefault(scene_id, {"chats": 0, "hints": 0, "completes": 0})
-        ev_type = ev.get("type")
-        result["total"] += 1
-        if ev_type == "ai_chat":
-            result["aiChats"] += 1
-            scene_bucket["chats"] += 1
-        elif ev_type == "hint_use":
-            result["hintEvents"] += 1
-            scene_bucket["hints"] += 1
-        elif ev_type == "agent_complete":
-            result["agentCompletes"] += 1
-            scene_bucket["completes"] += 1
+        _count_agent_event(result, scene_id, ev.get("type"))
     return result
 
 

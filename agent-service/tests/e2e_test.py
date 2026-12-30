@@ -191,8 +191,9 @@ def phase_internal() -> None:
         check(types.count("hint_use") == 4 and types.count("agent_complete") == 1 and types.count("ai_chat") >= 7,
               "事件已上报组员2内部接口: " + str({t: types.count(t) for t in set(types)}))
         ev = [e for e in fs.RECEIVED_EVENTS if e.get("type") == "agent_complete"][0]
-        check(ev["userId"] == 2 and ev["sceneId"] == "sqli-java-spring" and "report" in ev and "ts" in ev,
-              "agent_complete 事件字段完整(userId/sceneId/report/ts)")
+        check(ev["userId"] == 2 and ev["sceneId"] == "sqli-java-spring" and "report" in ev and "ts" in ev
+              and ev.get("scorePenalty") is True and str(ev.get("eventId", "")).startswith("agt-"),
+              "agent_complete 事件字段完整(userId/sceneId/report/ts/scorePenalty/eventId)")
         check(fs.RECEIVED_INTERNAL_TOKENS and all(t == "fdtest-internal-dev-token" for t in fs.RECEIVED_INTERNAL_TOKENS),
               "内部事件上报携带 X-Internal-Token")
     finally:

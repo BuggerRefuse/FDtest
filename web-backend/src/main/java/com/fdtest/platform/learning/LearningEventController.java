@@ -4,6 +4,7 @@ import com.fdtest.platform.common.ApiResponse;
 import com.fdtest.platform.common.PageResult;
 import com.fdtest.platform.instance.Actor;
 import com.fdtest.platform.common.BusinessException;
+import com.fdtest.platform.progress.ProgressService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,11 +23,14 @@ import java.util.Map;
 public class LearningEventController {
 
     private final LearningEventService service;
+    private final ProgressService progressService;
     private final String internalToken;
 
     public LearningEventController(LearningEventService service,
+                                   ProgressService progressService,
                                    @Value("${app.internal.token:fdtest-internal-dev-token}") String internalToken) {
         this.service = service;
+        this.progressService = progressService;
         this.internalToken = internalToken;
     }
 
@@ -70,7 +74,21 @@ public class LearningEventController {
             @RequestBody Map<String, Object> body) {
         requireInternalToken(token);
         LearningEvent saved = service.recordAgentEvent(body);
+        if ("agent_complete".equals(saved.getEventType()) && penaltyEnabled(body.get("scorePenalty"))
+                && saved.getSceneId() != null && !saved.getSceneId().isBlank()) {
+            progressService.applyAgentCompletionPenalty(saved.getUserId(), saved.getSceneId());
+        }
         return ApiResponse.ok(service.toView(saved));
+    }
+
+    private boolean penaltyEnabled(Object value) {
+        if (value == null) {
+            return true;
+        }
+        if (value instanceof Boolean flag) {
+            return flag;
+        }
+        return !"false".equalsIgnoreCase(String.valueOf(value).trim());
     }
 
     private void requireInternalToken(String token) {

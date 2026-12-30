@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.fallback import build_rule_based_profile  # noqa: E402
+from app.fallback import _dimension_score, build_rule_based_profile  # noqa: E402
 from app.llm_client import LLMError, _extract_json_object  # noqa: E402
 from app.schemas import RADAR_DIMENSIONS  # noqa: E402
 
@@ -105,6 +105,19 @@ def test_rule_based_no_data():
     print("[ok] 无数据降级画像结构正常")
 
 
+def test_agent_complete_penalty():
+    base = {"practiced": 1, "solved": 1, "attempts": 1, "hints": 0, "completes": 0}
+    score_before, _ = _dimension_score(base)
+    one_complete = {**base, "completes": 1}
+    score_after, evidence = _dimension_score(one_complete)
+    assert score_before == 100 and score_after == 85, (score_before, score_after)
+    assert "代完成 1 次" in evidence
+    capped = {**base, "completes": 5}
+    score_capped, _ = _dimension_score(capped)
+    assert score_capped == 70, score_capped
+    print("[ok] 代完成扣分：单次 -15，封顶 -30，并写入画像证据")
+
+
 def test_extract_json():
     obj = _extract_json_object('```json\n{"a": 1, "b": {"c": "中文"}}\n```')
     assert obj == {"a": 1, "b": {"c": "中文"}}
@@ -120,5 +133,6 @@ def test_extract_json():
 if __name__ == "__main__":
     test_rule_based_profile()
     test_rule_based_no_data()
+    test_agent_complete_penalty()
     test_extract_json()
     print("全部单元测试通过")

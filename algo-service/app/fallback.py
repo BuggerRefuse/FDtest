@@ -27,10 +27,11 @@ DIFFICULTY_ORDER = ("easy", "medium", "hard")
 def _dimension_score(bucket: dict[str, Any]) -> tuple[int, str]:
     """单个能力维度的规则打分。
 
-    score = 100 * (0.60 * 通关率 + 0.25 * 提交效率 + 0.15 * 独立性)
-    - 通关率   = 该维度通关场景数 / 已练习场景数
-    - 提交效率 = 通关场景数 / 提交次数（越少试错越高）
-    - 独立性   = 1 - min(1, 提示次数 / max(提交次数, 已练习场景数))
+    score = 100 * max(0, 0.60 * 通关率 + 0.25 * 提交效率 + 0.15 * 独立性 - 代完成扣分)
+    - 通关率     = 该维度通关场景数 / 已练习场景数
+    - 提交效率   = 通关场景数 / 提交次数（越少试错越高）
+    - 独立性     = 1 - min(1, 提示次数 / max(提交次数, 已练习场景数))
+    - 代完成扣分 = min(0.30, 0.15 * 该维度代完成次数)，每次扣 15 分，最多扣 30 分
     """
     practiced = int(bucket.get("practiced", 0))
     if practiced == 0:
@@ -39,12 +40,17 @@ def _dimension_score(bucket: dict[str, Any]) -> tuple[int, str]:
     solved = int(bucket.get("solved", 0))
     attempts = int(bucket.get("attempts", 0))
     hints = int(bucket.get("hints", 0))
+    completes = int(bucket.get("completes", 0))
     pass_rate = solved / practiced
     submit_efficiency = (solved / attempts) if attempts > 0 else 0.0
     independence = max(0.0, 1.0 - hints / max(attempts, practiced, 1))
-    score = round(100 * (0.60 * pass_rate + 0.25 * submit_efficiency + 0.15 * independence))
+    complete_penalty = min(0.30, 0.15 * completes)
+    score = round(100 * max(0.0, 0.60 * pass_rate + 0.25 * submit_efficiency
+                            + 0.15 * independence - complete_penalty))
     score = max(0, min(100, score))
     evidence = f"已练 {practiced} 个场景，通关 {solved} 个，提交 {attempts} 次，提示 {hints} 次"
+    if completes > 0:
+        evidence += f"，代完成 {completes} 次（已按每次 15 分扣减，最多扣 30 分）"
     return score, evidence
 
 

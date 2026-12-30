@@ -20,6 +20,22 @@
           </template>
         </el-table-column>
         <el-table-column prop="attempts" label="提交次数" width="100" />
+        <el-table-column label="场景得分" width="100">
+          <template #default="{ row }">
+            <span v-if="row.score !== null" :class="{ 'score-penalized': row.agentCompleted }">
+              {{ row.score }}
+            </span>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="AI 代完成" width="110">
+          <template #default="{ row }">
+            <el-tag v-if="row.agentCompleted" type="danger" effect="plain">
+              已扣 {{ row.agentPenalty }} 分
+            </el-tag>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
         <el-table-column label="首次通关时间" min-width="180">
           <template #default="{ row }">{{ formatTime(row.firstSolvedAt) }}</template>
         </el-table-column>
@@ -47,6 +63,9 @@ const rows = computed(() => {
       category: scene.category,
       solved: !!item?.solved,
       attempts: item?.attempts || 0,
+      score: item?.score ?? null,
+      agentCompleted: !!item?.agentCompleted,
+      agentPenalty: item?.agentPenalty || 0,
       firstSolvedAt: item?.firstSolvedAt
     }
   })
@@ -90,5 +109,10 @@ onMounted(load)
 
 .progress-card {
   border-radius: 10px;
+}
+
+.score-penalized {
+  color: #d9534f;
+  font-weight: 600;
 }
 </style>
