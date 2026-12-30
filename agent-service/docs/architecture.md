@@ -116,7 +116,7 @@ stateDiagram-v2
 | 行为日志查询 `GET /api/agent/behavior-logs?sceneId=` | 仓库暂无，服务会先探测该路径与 `/internal/behavior-logs`，都 404 则 `behaviorLogs=null` | 组员2 上线后无需改 Agent 代码，自动生效；返回数组元素含 `payload / passed / submitTime / instanceId` |
 | 事件上报 `POST /internal/agent-events` | 未上线时写本地 JSONL | 配 `INTERNAL_EVENT_URL` 即切换；事件体：`{ts,type,userId,sceneId,message,answer?,toolCalls?,level?,hintCount?,hint?,report?,sessionId?}`，`type ∈ {ai_chat, hint_use, agent_complete}` |
 | 推荐 / 报告接口（组员4） | 按 `GET /recommendations` 与 `GET /report/{uid}` 调用 | 若走网关 `/algo/**`（StripPrefix=1），把 `ALGO_SERVICE_URL` 指向网关即可对齐 `/recommendations` |
-| 场景教学知识 | 已为 10 个场景各写一份 `knowledge/<id>.md`，基于 `meta.json` 预判 | 组员1 场景代码落地后需逐条校准"预期解法" |
+| 场景教学知识 | `knowledge/<id>.md` 覆盖 15 个场景：6 个已按组员1 落地代码校准，9 个按 `meta.json` 预判（状态见 `knowledge/README.md`） | 剩余 9 个场景代码落地后按同格式校准 |
 
 ## 8. 安全设计点（答辩常问）
 

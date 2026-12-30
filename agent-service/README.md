@@ -79,7 +79,7 @@ agent-service/
 │   ├── knowledge.py       读取场景 meta.json 与 knowledge/<id>.md
 │   ├── prompts.py         全部 Prompt 模板
 │   └── store.py           提示等级 + 会话历史（Redis/内存）+ 事件上报/JSONL 降级
-├── knowledge/             10 个场景各一份教学知识 md（已全部补齐，待组员1场景代码校准）
+├── knowledge/             15 个场景教学知识 md（6 个按已落地代码校准，9 个按 meta.json 预判）+ README 索引
 ├── tests/                 fake_services.py + e2e_test.py
 ├── docs/
 │   ├── architecture.md            架构图/时序图/状态机/接口与契约
@@ -95,4 +95,4 @@ agent-service/
 1. **行为日志查询**：服务会自动探测 `GET /api/agent/behavior-logs?sceneId=` 与 `GET /internal/behavior-logs?userId=&sceneId=`；都不存在时 `behaviorLogs=null`，模型据此说明暂时读不到。组员2 上线后无需改 Agent 代码，返回数组元素含 `payload / passed / submitTime / instanceId` 即可。
 2. **Agent 事件上报**：配 `INTERNAL_EVENT_URL` 则 POST（`{ts,type,userId,sceneId,...}`，`type ∈ ai_chat/hint_use/agent_complete`）；未配置或失败写 `data/agent_events.jsonl`，供组员4 画像合并。
 3. **推荐/报告接口**：暂按 `GET {ALGO_SERVICE_URL}/recommendations?userId=&topK=`、`GET {ALGO_SERVICE_URL}/report/{userId}` 调用；若走网关 `/algo/**`（StripPrefix=1），把 `ALGO_SERVICE_URL` 设为网关地址即可。
-4. **场景教学知识**：`knowledge/<id>.md` 已覆盖 10 个场景（基于 `meta.json` 预判）。组员1 的漏洞代码落地后，需按实际接口/参数校准"预期解法"与"常见错误"。
+4. **场景教学知识**：`knowledge/<id>.md` 已覆盖全部 15 个场景（sqli/cmdi/deserialize/file-upload/ssrf/xss 已按组员1 落地代码与 README 校准；其余 9 个为基于 `meta.json` 的预判，场景落地后按同格式校准）。
