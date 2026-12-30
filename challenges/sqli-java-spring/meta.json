@@ -2,7 +2,7 @@
   "id": "sqli-java-spring",
   "name": "SQL注入（Spring Boot）",
   "category": "SQL注入",
-  "owasp": "A03:2021",
+  "owasp": "A05:2025",
   "techStack": {
     "language": "Java",
     "framework": "Spring Boot",

@@ -34,7 +34,7 @@ public class InstanceProxyController {
     private static final Set<String> HOP_BY_HOP_REQUEST_HEADERS = Set.of(
             "connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
             "te", "trailer", "transfer-encoding", "upgrade", "host", "content-length",
-            "expect", "accept-encoding", "authorization", "origin", "referer",
+            "expect", "accept-encoding", "origin", "referer",
             "x-user-id", "x-username", "x-user-role");
     private static final Set<String> HOP_BY_HOP_RESPONSE_HEADERS = Set.of(
             "connection", "keep-alive", "proxy-authenticate", "proxy-authorization",

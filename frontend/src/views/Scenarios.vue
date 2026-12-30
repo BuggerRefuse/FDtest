@@ -141,7 +141,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Refresh, VideoPlay } from '@element-plus/icons-vue'
 import {
@@ -185,6 +185,7 @@ const load = async () => {
     scenarios.value = sceneList
     progress.value = progressData
     instances.value = instanceList
+    if (hasPendingInstance()) startPolling()
   } catch (e) {
     scenarios.value = []
   } finally {
@@ -204,6 +205,38 @@ const refreshInstances = async () => {
   await loadInstances()
 }
 
+const POLL_INTERVAL_MS = 2000
+const POLL_MAX_ATTEMPTS = 90
+const pollTimer = ref(null)
+
+const hasPendingInstance = () => instances.value.some((item) => item.status === 'starting')
+
+const stopPolling = () => {
+  if (pollTimer.value) {
+    clearInterval(pollTimer.value)
+    pollTimer.value = null
+  }
+}
+
+// scheduler starts docker compose asynchronously: status goes starting -> running/failed
+const startPolling = () => {
+  if (pollTimer.value) return
+  let attempts = 0
+  pollTimer.value = setInterval(async () => {
+    attempts += 1
+    await loadInstances()
+    const failed = instances.value.find((item) => item.status === 'failed')
+    if (failed) {
+      ElMessage.error(`实例 ${failed.instanceId} 启动失败，请查看调度服务日志`)
+      stopPolling()
+      return
+    }
+    if (!hasPendingInstance() || attempts >= POLL_MAX_ATTEMPTS) {
+      stopPolling()
+    }
+  }, POLL_INTERVAL_MS)
+}
+
 const openDetail = (scene) => {
   current.value = scene
   flag.value = ''
@@ -215,8 +248,9 @@ const launch = async (scene) => {
   launching.value = true
   try {
     const instance = await launchScenario(scene.id)
-    ElMessage.success('实例已启动')
+    ElMessage.success('实例已启动，正在等待服务就绪')
     instances.value = [instance, ...instances.value.filter((item) => item.instanceId !== instance.instanceId)]
+    if (instance.status !== 'running') startPolling()
   } catch (e) {
     // error already shown by interceptor
   } finally {
@@ -247,6 +281,8 @@ const release = async (instance) => {
     await releaseInstance(instance.instanceId)
     ElMessage.success('实例已释放')
     instances.value = instances.value.filter((item) => item.instanceId !== instance.instanceId)
+    if (!hasPendingInstance()) stopPolling()
+    await loadInstances()
   } catch (e) {
     // error already shown by interceptor
   }
@@ -283,6 +319,7 @@ const submit = async () => {
 }
 
 onMounted(load)
+onUnmounted(stopPolling)
 </script>
 
 <style scoped>

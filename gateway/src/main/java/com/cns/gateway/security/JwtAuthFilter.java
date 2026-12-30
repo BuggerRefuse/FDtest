@@ -90,15 +90,17 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
     }
 
     private String extractToken(ServerHttpRequest request, String path) {
-        String authorization = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
-        if (authorization != null && authorization.startsWith(BEARER_PREFIX)) {
-            return authorization.substring(BEARER_PREFIX.length());
-        }
+        // /instance/** 是代理到靶场容器的流量：浏览器由 FD_SESSION Cookie 证明平台身份，
+        // 而 Authorization 头属于靶场应用自己的令牌（如 JWT 场景的 lumen_token），不能拿来当平台 JWT 校验。
         if (path.startsWith("/instance/")) {
             org.springframework.http.HttpCookie cookie = request.getCookies().getFirst("FD_SESSION");
             if (cookie != null) {
                 return cookie.getValue();
             }
+        }
+        String authorization = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+        if (authorization != null && authorization.startsWith(BEARER_PREFIX)) {
+            return authorization.substring(BEARER_PREFIX.length());
         }
         return null;
     }

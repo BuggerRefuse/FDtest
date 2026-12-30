@@ -2,7 +2,7 @@
   "id": "xss-node-express",
   "name": "存储型XSS（Node.js）",
   "category": "XSS",
-  "owasp": "A03:2021",
+  "owasp": "A05:2025",
   "techStack": {
     "language": "Node.js",
     "framework": "Express",
