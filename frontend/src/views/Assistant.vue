@@ -149,7 +149,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { Refresh, Opportunity, Finished, Delete, Promotion } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { fetchScenarios } from '../api/scenarios'
-import { chatAssistant, getAssistantHint, completeAssistant } from '../api/assistant'
+import { chatAssistant, getAssistantHint, getAssistantHintState, completeAssistant } from '../api/assistant'
 
 const scenarios = ref([])
 const sceneId = ref('')
@@ -191,6 +191,9 @@ const loadScenarios = async () => {
       sceneId.value = scenarios.value[0].id
       resetConversation()
     }
+    if (sceneId.value) {
+      await syncHintState()
+    }
   } catch (e) {
     scenarios.value = []
   } finally {
@@ -205,12 +208,33 @@ const resetConversation = () => {
   input.value = ''
 }
 
-const onSceneChange = () => {
+const syncHintState = async () => {
+  const targetSceneId = sceneId.value
+  if (!targetSceneId) {
+    hintCount.value = 0
+    return
+  }
+  try {
+    const data = await getAssistantHintState(targetSceneId)
+    if (sceneId.value === targetSceneId) {
+      hintCount.value = Number(data?.hintCount || 0)
+    }
+  } catch (e) {
+    if (sceneId.value === targetSceneId) {
+      hintCount.value = 0
+    }
+  }
+}
+
+const onSceneChange = async () => {
   resetConversation()
+  await syncHintState()
 }
 
 const clearMessages = () => {
-  resetConversation()
+  messages.value = []
+  sessionId.value = ''
+  input.value = ''
 }
 
 const sendMessage = async () => {
@@ -269,8 +293,7 @@ const completeScene = async () => {
   completeLoading.value = true
   try {
     const data = await completeAssistant({
-      sceneId: sceneId.value,
-      force: hintCount.value >= 3
+      sceneId: sceneId.value
     })
     report.value = data?.report || ''
     reportVisible.value = true

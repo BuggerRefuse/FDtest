@@ -91,6 +91,16 @@ def phase_internal() -> None:
         r = post("/agent/chat", {"sceneId": "sqli-java-spring", "message": "你好"}, uid=None)
         check(r.status_code == 403, "缺少 X-User-Id 头被拒绝(403)")
 
+        r = httpx.get(f"{BASE}/agent/hint-state", params={"sceneId": "sqli-java-spring"}, headers=h(2))
+        state = r.json()["data"]
+        check(r.status_code == 200 and state["hintCount"] == 0 and state["level"] == 1 and state["shouldComplete"] is False,
+              "初始提示状态可按 sceneId 查询: " + str(state))
+
+        r = post("/agent/hint", {"sceneId": "sqli-java-spring", "message": "LLM_FAIL"})
+        check(r.status_code == 502, "LLM 失败时 hint 返回 502")
+        r = httpx.get(f"{BASE}/agent/hint-state", params={"sceneId": "sqli-java-spring"}, headers=h(2))
+        check(r.json()["data"]["hintCount"] == 0, "LLM 失败不消耗提示次数")
+
         # 1) ReAct 双轮工具调用
         r = post("/agent/chat", {"sceneId": "sqli-java-spring", "message": "我卡住了，怎么办", "sessionId": "s1"})
         body = r.json()["data"]
@@ -128,9 +138,11 @@ def phase_internal() -> None:
         r = post("/agent/chat", {"sceneId": "sqli-java-spring", "message": "提示次数还剩多少", "sessionId": "s2"})
         check("get_hint_state" in [t["name"] for t in r.json()["data"]["toolCalls"]], "提示状态工具 get_hint_state")
 
-        # 4) 代完成门槛：未达 3 级提示
+        # 4) 代完成门槛：未达 3 级提示，即使客户端传 force=true 也不能绕过
         r = post("/agent/complete", {"sceneId": "sqli-java-spring"}, uid=99)
         check(r.status_code == 403 and "需达到" in r.json()["message"], "未达提示门槛时代完成被拒(403)")
+        r = post("/agent/complete", {"sceneId": "sqli-java-spring", "force": True}, uid=99)
+        check(r.status_code == 403, "客户端 force=true 不能绕过代完成门槛(403)")
 
         # 5) 分级提示状态机：1 -> 2 -> 3
         levels = []
@@ -139,6 +151,10 @@ def phase_internal() -> None:
             d = r.json()["data"]
             levels.append((d["level"], d["hintCount"], d["shouldComplete"]))
         check(levels == [(1, 1, False), (2, 2, False), (3, 3, True)], "分级提示 1→2→3 且第3级提示引导代完成: " + str(levels))
+        r = httpx.get(f"{BASE}/agent/hint-state", params={"sceneId": "sqli-java-spring"}, headers=h(2))
+        state = r.json()["data"]
+        check(r.status_code == 200 and state["hintCount"] == 3 and state["shouldComplete"] is True,
+              "提示次数可通过 hint-state 恢复: " + str(state))
         r = post("/agent/hint", {"sceneId": "sqli-java-spring"})
         check(r.json()["data"]["level"] == 3 and r.json()["data"]["hintCount"] == 4, "超过3次提示等级封顶在3")
 
@@ -157,6 +173,8 @@ def phase_internal() -> None:
         ev = [e for e in fs.RECEIVED_EVENTS if e.get("type") == "agent_complete"][0]
         check(ev["userId"] == 2 and ev["sceneId"] == "sqli-java-spring" and "report" in ev and "ts" in ev,
               "agent_complete 事件字段完整(userId/sceneId/report/ts)")
+        check(fs.RECEIVED_INTERNAL_TOKENS and all(t == "fdtest-internal-dev-token" for t in fs.RECEIVED_INTERNAL_TOKENS),
+              "内部事件上报携带 X-Internal-Token")
     finally:
         stop_agent(proc)
 

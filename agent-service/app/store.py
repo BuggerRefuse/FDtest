@@ -141,7 +141,11 @@ async def emit_event(event: dict[str, Any]) -> None:
     if settings.internal_event_url:
         try:
             async with httpx.AsyncClient(timeout=5) as client:
-                resp = await client.post(settings.internal_event_url, json=event)
+                resp = await client.post(
+                    settings.internal_event_url,
+                    json=event,
+                    headers={"X-Internal-Token": settings.internal_token},
+                )
             if resp.status_code < 400:
                 return
         except httpx.HTTPError:

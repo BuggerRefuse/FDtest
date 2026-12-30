@@ -113,6 +113,22 @@ class JwtAuthFilterTest {
     }
 
     @Test
+    void rejectsInternalBackendPathsAtGatewayEvenWithAdminToken() {
+        String token = token("admin", 1, "ADMIN", 60_000L);
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("http://gateway.test/internal/behavior-logs?userId=1")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .build());
+
+        filter.filter(exchange, chain).block();
+
+        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(forwarded[0]).isNull();
+        String body = exchange.getResponse().getBodyAsString().block();
+        assertThat(body).contains("\"code\":404");
+    }
+
+    @Test
     void rejectsProtectedServicePathWithoutToken() {
         MockServerWebExchange exchange = MockServerWebExchange.from(
                 MockServerHttpRequest.get("http://gateway.test/agent/chat").build());

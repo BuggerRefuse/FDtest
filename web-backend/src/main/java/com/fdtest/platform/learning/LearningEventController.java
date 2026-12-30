@@ -3,13 +3,18 @@ package com.fdtest.platform.learning;
 import com.fdtest.platform.common.ApiResponse;
 import com.fdtest.platform.common.PageResult;
 import com.fdtest.platform.instance.Actor;
+import com.fdtest.platform.common.BusinessException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 import java.util.Map;
 
@@ -17,9 +22,12 @@ import java.util.Map;
 public class LearningEventController {
 
     private final LearningEventService service;
+    private final String internalToken;
 
-    public LearningEventController(LearningEventService service) {
+    public LearningEventController(LearningEventService service,
+                                   @Value("${app.internal.token:fdtest-internal-dev-token}") String internalToken) {
         this.service = service;
+        this.internalToken = internalToken;
     }
 
     @GetMapping("/api/logs")
@@ -49,14 +57,27 @@ public class LearningEventController {
 
     @GetMapping("/internal/behavior-logs")
     public ApiResponse<List<BehaviorLogView>> internalBehaviorLogs(
+            @RequestHeader(value = "X-Internal-Token", required = false) String token,
             @RequestParam Long userId,
             @RequestParam(required = false) String sceneId) {
+        requireInternalToken(token);
         return ApiResponse.ok(service.behaviorLogs(userId, sceneId));
     }
 
     @PostMapping("/internal/agent-events")
-    public ApiResponse<LearningEventView> internalEvents(@RequestBody Map<String, Object> body) {
+    public ApiResponse<LearningEventView> internalEvents(
+            @RequestHeader(value = "X-Internal-Token", required = false) String token,
+            @RequestBody Map<String, Object> body) {
+        requireInternalToken(token);
         LearningEvent saved = service.recordAgentEvent(body);
         return ApiResponse.ok(service.toView(saved));
+    }
+
+    private void requireInternalToken(String token) {
+        if (token == null || !MessageDigest.isEqual(
+                token.getBytes(StandardCharsets.UTF_8),
+                internalToken.getBytes(StandardCharsets.UTF_8))) {
+            throw new BusinessException(403, "invalid internal token");
+        }
     }
 }

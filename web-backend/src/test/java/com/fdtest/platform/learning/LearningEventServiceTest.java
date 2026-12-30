@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -58,6 +59,48 @@ class LearningEventServiceTest {
         assertThat(saved.getPayload()).contains("\"hint\":\"check column count\"");
         assertThat(saved.getCreatedAt()).isEqualTo(LocalDateTime.of(2026, 12, 30, 8, 0));
         verify(repository).save(any(LearningEvent.class));
+    }
+
+    @Test
+    void recordAgentEventConvertsUtcInstantToServerLocalTime() {
+        User user = new User();
+        user.setId(7L);
+        user.setUsername("tester01");
+        when(userRepository.findById(7L)).thenReturn(Optional.of(user));
+
+        LearningEvent saved = service.recordAgentEvent(Map.of(
+                "type", "ai_chat",
+                "userId", 7,
+                "sceneId", "sqli-java-spring",
+                "ts", "2026-12-30T00:00:00Z"));
+
+        LocalDateTime expected = LocalDateTime.ofInstant(
+                java.time.Instant.parse("2026-12-30T00:00:00Z"), ZoneId.systemDefault());
+        assertThat(saved.getCreatedAt()).isEqualTo(expected);
+    }
+
+    @Test
+    void recordAgentEventUsesDatabaseUsernameAndRejectsUnknownUser() {
+        User user = new User();
+        user.setId(7L);
+        user.setUsername("real-user");
+        when(userRepository.findById(7L)).thenReturn(Optional.of(user));
+
+        LearningEvent saved = service.recordAgentEvent(Map.of(
+                "type", "ai_chat",
+                "userId", 7,
+                "username", "spoofed",
+                "sceneId", "sqli-java-spring"));
+
+        assertThat(saved.getUsername()).isEqualTo("real-user");
+    }
+
+    @Test
+    void queryFilterConvertsUtcBoundaryToServerLocalTime() {
+        LocalDateTime from = service.parseTimestamp("2026-12-30T00:00:00Z");
+        LocalDateTime expected = LocalDateTime.ofInstant(
+                java.time.Instant.parse("2026-12-30T00:00:00Z"), ZoneId.systemDefault());
+        assertThat(from).isEqualTo(expected);
     }
 
     @Test

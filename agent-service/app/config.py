@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     algo_service_url: str = "http://localhost:8084"
     redis_url: str = "redis://localhost:6379/0"
     internal_event_url: str = ""
+    internal_token: str = "fdtest-internal-dev-token"
 
     # 分级提示阈值：调用 hint 次数 >= max_hint_level 时进入第 3 级（代完成）
     max_hint_level: int = 3

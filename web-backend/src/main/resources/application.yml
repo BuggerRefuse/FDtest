@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: fdtest-web-backend
+  config:
+    import: optional:file:./.env[.properties],optional:file:../.env[.properties]
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: "jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:fdtest}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
@@ -37,6 +39,8 @@ app:
     password: ${ADMIN_PASSWORD:admin123}
   challenges:
     root: ${CHALLENGES_ROOT:../challenges}
+  internal:
+    token: ${INTERNAL_TOKEN:fdtest-internal-dev-token}
   scheduler:
     base-url: ${SCHEDULER_BASE_URL:http://localhost:8082}
     connect-timeout-ms: ${SCHEDULER_CONNECT_TIMEOUT_MS:3000}

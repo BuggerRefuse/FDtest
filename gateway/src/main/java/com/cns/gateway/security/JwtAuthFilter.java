@@ -45,14 +45,18 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
+        String path = request.getURI().getPath();
+        if (path.equals("/internal") || path.startsWith("/internal/")) {
+            return writeError(exchange, HttpStatus.NOT_FOUND, 404, "not found");
+        }
         if (!authProperties.isEnabled()
                 || HttpMethod.OPTIONS.equals(request.getMethod())
-                || !isProtected(request.getURI().getPath())
-                || isWhitelisted(request.getURI().getPath())) {
+                || !isProtected(path)
+                || isWhitelisted(path)) {
             return chain.filter(exchange);
         }
 
-        String token = extractToken(request, request.getURI().getPath());
+        String token = extractToken(request, path);
         if (token == null || token.isBlank()) {
             return writeUnauthorized(exchange);
         }
@@ -110,18 +114,22 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
     }
 
     private Mono<Void> writeUnauthorized(ServerWebExchange exchange) {
+        return writeError(exchange, HttpStatus.UNAUTHORIZED, 401, "unauthorized");
+    }
+
+    private Mono<Void> writeError(ServerWebExchange exchange, HttpStatus status, int code, String message) {
         ServerHttpResponse response = exchange.getResponse();
-        response.setStatusCode(HttpStatus.UNAUTHORIZED);
+        response.setStatusCode(status);
         response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("code", 401);
-        body.put("message", "unauthorized");
+        body.put("code", code);
+        body.put("message", message);
         body.put("data", null);
         byte[] bytes;
         try {
             bytes = objectMapper.writeValueAsBytes(body);
         } catch (JsonProcessingException ex) {
-            bytes = "{\"code\":401,\"message\":\"unauthorized\",\"data\":null}"
+            bytes = ("{\"code\":" + code + ",\"message\":\"" + message + "\",\"data\":null}")
                     .getBytes(StandardCharsets.UTF_8);
         }
         DataBuffer buffer = response.bufferFactory().wrap(bytes);

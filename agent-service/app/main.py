@@ -46,7 +46,6 @@ class HintRequest(BaseModel):
 
 class CompleteRequest(BaseModel):
     sceneId: str
-    force: bool = False
 
 
 @app.exception_handler(PermissionError)
@@ -78,10 +77,17 @@ async def hint(req: HintRequest, request: Request):
     return ok(data)
 
 
+@app.get("/agent/hint-state")
+async def hint_state(sceneId: str, request: Request):
+    actor = require_actor(request)
+    data = await agent_core.hint_state(actor, sceneId)
+    return ok(data)
+
+
 @app.post("/agent/complete")
 async def complete(req: CompleteRequest, request: Request):
     actor = require_actor(request)
-    data = await agent_core.complete(actor, req.sceneId, req.force)
+    data = await agent_core.complete(actor, req.sceneId)
     return ok(data)
 
 

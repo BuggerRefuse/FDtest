@@ -15,6 +15,10 @@ export default defineConfig({
       '/api': {
         target: apiTarget,
         changeOrigin: true
+      },
+      '/algo': {
+        target: apiTarget,
+        changeOrigin: true
       }
     }
   },
@@ -22,6 +26,10 @@ export default defineConfig({
     port: 4173,
     proxy: {
       '/api': {
+        target: apiTarget,
+        changeOrigin: true
+      },
+      '/algo': {
         target: apiTarget,
         changeOrigin: true
       }

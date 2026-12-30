@@ -72,7 +72,8 @@ stateDiagram-v2
 
 - 计数存 Redis（key `agent:hint:{userId}:{sceneId}`），Redis 不可用自动降级进程内存（单机演示可用）。
 - 提示等级封顶在 3：第 4 次及以后仍返回 level=3，但 `hintCount` 继续计数供画像统计。
-- 代完成有门槛：`hintCount < 3` 返回 403；`force=true` 仅用于自测。
+- 代完成有门槛：`hintCount < 3` 返回 403；服务端不再接受客户端 `force` 绕过。
+- 页面刷新后由 `GET /api/assistant/hint-state` 恢复提示次数，清空对话不会重置计数。
 
 ## 4. 接口契约（全部对外走网关 8088）
 
@@ -81,9 +82,10 @@ stateDiagram-v2
 
 | 网关路径 | 方法 | 请求体 | data 字段 |
 |---|---|---|---|
+| `/api/assistant/hint-state` | GET | query `sceneId` | `hintCount`, `level`, `shouldComplete` |
 | `/api/assistant/chat` | POST | `{sceneId, message, sessionId?}` | `answer`, `toolCalls[{name,args,ok}]`, `sessionId` |
 | `/api/assistant/hint` | POST | `{sceneId, message?}` | `level`, `hintCount`, `hint`, `shouldComplete` |
-| `/api/assistant/complete` | POST | `{sceneId, force?}` | `report`(Markdown), `hintCount`, `scorePenalty` |
+| `/api/assistant/complete` | POST | `{sceneId}` | `report`(Markdown), `hintCount`, `scorePenalty` |
 | `/api/assistant/health` | GET | — | `service`, `llmMode` |
 
 > 网关规则：`/api/assistant/**` 经 `RewritePath` 变为 `/agent/**` 打到 8083，与 `/agent/**` 直通等价；`/agent/**` 在网关的受保护路径内，所以必须带 JWT。
@@ -114,7 +116,7 @@ stateDiagram-v2
 | 项 | 现状 | 约定 |
 |---|---|---|
 | 行为日志查询 `GET /api/agent/behavior-logs?sceneId=` | 仓库暂无，服务会先探测该路径与 `/internal/behavior-logs`，都 404 则 `behaviorLogs=null` | 组员2 上线后无需改 Agent 代码，自动生效；返回数组元素含 `payload / passed / submitTime / instanceId` |
-| 事件上报 `POST /internal/agent-events` | 未上线时写本地 JSONL | 配 `INTERNAL_EVENT_URL` 即切换；事件体：`{ts,type,userId,sceneId,message,answer?,toolCalls?,level?,hintCount?,hint?,report?,sessionId?}`，`type ∈ {ai_chat, hint_use, agent_complete}` |
+| 事件上报 `POST /internal/agent-events` | 请求头携带 `X-Internal-Token`（环境变量 `INTERNAL_TOKEN`）；未配置/失败时写本地 JSONL | 配 `INTERNAL_EVENT_URL` 即切换；事件体：`{ts,type,userId,sceneId,message,answer?,toolCalls?,level?,hintCount?,hint?,report?,sessionId?}`，`type ∈ {ai_chat, hint_use, agent_complete}` |
 | 推荐 / 报告接口（组员4） | 按 `GET /recommendations` 与 `GET /report/{uid}` 调用 | 若走网关 `/algo/**`（StripPrefix=1），把 `ALGO_SERVICE_URL` 指向网关即可对齐 `/recommendations` |
 | 场景教学知识 | `knowledge/<id>.md` 覆盖 15 个场景：6 个已按组员1 落地代码校准，9 个按 `meta.json` 预判（状态见 `knowledge/README.md`） | 剩余 9 个场景代码落地后按同格式校准 |
 

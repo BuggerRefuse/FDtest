@@ -68,11 +68,11 @@ def _require_access(request: Request, user_id: int) -> None:
     """权限校验：网关会把 JWT 解析出的身份放进 X-User-* 请求头。
 
     - 经网关访问：普通用户只能看自己的画像，管理员可以看任意用户；
-    - 直接访问（agent-service 内部调用，无身份头）：放行；生产部署时 8084 不对外暴露。
+    - 内部服务调用 agent-service 时必须透传同样的 X-User-* 身份头，不再放行空身份。
     """
     raw_uid = request.headers.get("X-User-Id")
     if raw_uid is None or not raw_uid.strip():
-        return
+        raise PermissionError("missing X-User-Id header")
     try:
         caller_id = int(raw_uid)
     except ValueError as exc:

@@ -1,1 +1,0 @@
-import{h as e}from"./http-DI3e4dLR.js";const a=()=>e.get("/scenarios"),n=()=>e.get("/progress"),o=(s={})=>e.get("/instances",s),r=s=>e.post(`/scenarios/${s}/launch`),i=s=>e.delete(`/instances/${s}`),p=s=>e.post(`/instances/${s}/access`),h=(s,t)=>e.post(`/scenarios/${s}/submit`,t);export{n as a,o as b,a as f,r as l,p,i as r,h as s};

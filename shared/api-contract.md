@@ -30,14 +30,16 @@ DTO schemas live in `shared/schemas/`:
 | --- | --- | --- | --- |
 | GET | `/api/logs?userId=&sceneId=&eventType=&result=&from=&to=&page=&size=` | user/admin | Paged unified learning event query. Normal users always see only their own events; admin may filter by `userId`. `from`/`to` accept ISO datetime or date (`YYYY-MM-DD`). |
 | GET | `/api/agent/behavior-logs?sceneId=` | user | Agent-compatible behavior logs for current user, ascending by time. Returns `[{eventId,eventType,sceneId,payload,passed,result,submitTime,instanceId}]`. |
-| GET | `/internal/behavior-logs?userId=&sceneId=` | authenticated | Agent fallback behavior log query; same item shape as `/api/agent/behavior-logs`. |
-| POST | `/internal/agent-events` | internal/public on backend network | Write an agent event. Body uses agent-service shape: `{ts,type,userId,sceneId,...}` where `type` is `ai_chat`, `hint_use` or `agent_complete`. Remaining fields are stored as `payload`. |
+| GET | `/internal/behavior-logs?userId=&sceneId=` | `X-Internal-Token` | Internal service-to-service behavior log query; same item shape as `/api/agent/behavior-logs`. Direct gateway access to `/internal/**` is blocked with 404. |
+| POST | `/internal/agent-events` | `X-Internal-Token` | Write an agent event. Body uses agent-service shape: `{ts,type,userId,sceneId,...}` where `type` is `ai_chat`, `hint_use` or `agent_complete`. `userId` must exist and username is resolved server-side. Remaining fields are stored as `payload`; duplicate `eventId` returns 409. |
+
+Internal token: backend reads `INTERNAL_TOKEN` (default `fdtest-internal-dev-token`); agent-service sends the same value in `X-Internal-Token`. Change it in production.
 
 Unified event fields: `eventId`, `userId`, `username`, `timestamp`, `eventType`, `sceneId`, `instanceId`, `payload`, `result`, `passed`, `source`.
 
 - `eventType`: `challenge_submit`, `flag_success`, `ai_chat`, `hint_use`, `agent_complete`, `page_view`, `instance_launch`, `instance_release`
 - `result`: `success`, `fail`, `info`
-- Flag submission writes `challenge_submit` (`fail`) or `flag_success` (`success`) with the submitted payload, `passed`, and `instanceId`.
+- Flag submission writes `challenge_submit` (`fail`) or `flag_success` (`success`) with the submitted flag value, `passed`, and `instanceId`. Mock seed data uses example exploit payloads for Agent demos; real submission endpoints currently only receive the flag, so a real `payload` field requires the challenge side or a dedicated submit-payload API.
 - Mock seed data is inserted on first startup when the `learning_event` table is empty. Disable with `MOCK_LEARNING_EVENTS_ENABLED=false`.
 
 Example `GET /api/agent/behavior-logs?sceneId=sqli-java-spring` data item:
@@ -104,9 +106,10 @@ Scheduler responses use snake_case fields: `instance_id`, `scene_id`, `access_ur
 | `/algo/**` | strip prefix `/algo` to algo-service `8084` |
 | `/scheduler/**` | strip prefix `/scheduler` to scheduler `8082` |
 | `/instance/**` | scheduler `8082` (instance proxy) |
+| `/internal/**` | blocked at gateway with 404 |
 | `/**` | web-backend `8080` static frontend fallback |
 
-Gateway injects `X-User-Id`, `X-Username`, `X-User-Role` after JWT verification for protected paths.
+Gateway injects `X-User-Id`, `X-Username`, `X-User-Role` after JWT verification for protected paths, and strips/overwrites client-supplied identity headers.
 
 ## Agent service (port 8083, via gateway `/api/assistant/**`)
 
@@ -114,16 +117,19 @@ All request/response bodies use camelCase. Response envelope is `{code,message,d
 
 | Method | Path | Request | Response data |
 | --- | --- | --- | --- |
+| GET | `/api/assistant/hint-state?sceneId=` | query `sceneId` | `{sceneId, hintCount, level, shouldComplete}` (read-only state for page reload) |
 | POST | `/api/assistant/chat` | `{sceneId, message, sessionId?}` | `{answer, toolCalls, hintLevel?, sessionId?}` |
-| POST | `/api/assistant/hint` | `{sceneId, message?}` | `{sceneId, level, hintCount, hint, shouldComplete}` |
-| POST | `/api/assistant/complete` | `{sceneId, force?}` | `{sceneId, hintCount, report, scorePenalty}` |
+| POST | `/api/assistant/hint` | `{sceneId, message?}` | `{sceneId, level, hintCount, hint, shouldComplete}`; counter increments only after a successful LLM reply |
+| POST | `/api/assistant/complete` | `{sceneId}` | `{sceneId, hintCount, report, scorePenalty}`; server enforces `hintCount >= 3`, client-supplied `force` is ignored/rejected |
 | GET | `/agent/health` | none | `{service, llmMode}` (direct on agent-service) |
 
-`agent-service` reads logs from `/api/agent/behavior-logs?sceneId=` first, then `/internal/behavior-logs?userId=&sceneId=`. It posts events to `INTERNAL_EVENT_URL` (`http://backend:8080/internal/agent-events` in compose) when configured, otherwise appends to local `data/agent_events.jsonl`.
+`agent-service` reads logs from `/api/agent/behavior-logs?sceneId=` first, then `/internal/behavior-logs?userId=&sceneId=`. It posts events to `INTERNAL_EVENT_URL` (`http://backend:8080/internal/agent-events` in compose) with `X-Internal-Token`, otherwise appends to local `data/agent_events.jsonl`. Internal algo calls forward `X-User-Id`, `X-Username`, `X-User-Role`.
 
 ## Algo service (port 8084, via gateway `/algo/**`)
 
 The repository now includes the full implementation: LLM/rule-fallback learning profile with Redis + MySQL cache, learning report, and SASRec (PyTorch) Top-K recommendation with profile reranking, explainable reasons and offline HR@K / NDCG@K metrics.
+
+All user-data endpoints require identity headers (`X-User-Id`, `X-User-Role`) forwarded by the gateway or agent-service; normal users can only access their own `userId`, admins can access any, and missing headers return 403.
 
 | Method | Path | Description |
 | --- | --- | --- |

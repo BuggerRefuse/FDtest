@@ -18,6 +18,7 @@ fake_web = FastAPI(title="fake web-backend")
 fake_llm = FastAPI(title="fake llm")
 
 RECEIVED_EVENTS: list[dict] = []
+RECEIVED_INTERNAL_TOKENS: list[str] = []
 RECEIVED_PAYLOADS: list[dict] = []
 LAUNCH_CALLS: list[str] = []
 DELETE_CALLS: list[str] = []
@@ -74,6 +75,7 @@ async def release(instance_id: str):
 async def receive_event(request: Request):
     body = await request.json()
     RECEIVED_EVENTS.append(body)
+    RECEIVED_INTERNAL_TOKENS.append(request.headers.get("X-Internal-Token", ""))
     RECEIVED_PAYLOADS.append(body)
     return {"ok": True}
 
@@ -124,6 +126,9 @@ async def chat_completions(request: Request):
             user_text = m.get("content") or ""
             break
     tool_messages = [m for m in messages if m.get("role") == "tool"]
+
+    if "LLM_FAIL" in user_text:
+        return JSONResponse(status_code=500, content={"error": "simulated upstream failure"})
 
     # ---- 带工具：ReAct 两轮 ----
     if tools:

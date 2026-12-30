@@ -149,8 +149,7 @@ async def _dispatch_tool(name: str, args: dict, actor: Actor, scene_id: str) -> 
             top_k = int(args.get("topK") or 3)
             return await pc.list_algo_recommendations(actor, top_k)
         if name == "get_hint_state":
-            count = await store.get_hint_count(actor.user_id, scene_id)
-            return {"sceneId": scene_id, "hintCount": count, "level": min(count + 1, settings.max_hint_level)}
+            return await hint_state(actor, scene_id)
         if name == "get_learning_report":
             return await pc.get_learning_report(actor)
         return {"error": f"unknown tool {name}"}
@@ -204,13 +203,23 @@ async def chat(actor: Actor, scene_id: str, message: str, session_id: str | None
     return {"answer": "抱歉，本次分析步骤过多，请换一种问法再试一次。", "toolCalls": tool_trace, "hintLevel": None, "sessionId": session_id}
 
 
+async def hint_state(actor: Actor, scene_id: str) -> dict:
+    count = await store.get_hint_count(actor.user_id, scene_id)
+    return {
+        "sceneId": scene_id,
+        "hintCount": count,
+        "level": min(count + 1, settings.max_hint_level),
+        "shouldComplete": count >= settings.max_hint_level,
+    }
+
+
 async def hint(actor: Actor, scene_id: str, message: str = "") -> dict:
-    count = await store.incr_hint_count(actor.user_id, scene_id)
-    level = min(count, settings.max_hint_level)
+    current_count = await store.get_hint_count(actor.user_id, scene_id)
+    next_level = min(current_count + 1, settings.max_hint_level)
     activity = await _activity_summary(actor, scene_id)
     knowledge = load_scene_knowledge(scene_id).get("knowledge", "") or "（暂无）"
 
-    prompt = HINT_PROMPTS[level].format(
+    prompt = HINT_PROMPTS[next_level].format(
         scene_id=scene_id,
         message=message or "（用户未输入问题，直接请求提示）",
         activity=json.dumps(activity, ensure_ascii=False)[:3000],
@@ -221,6 +230,8 @@ async def hint(actor: Actor, scene_id: str, message: str = "") -> dict:
         {"role": "user", "content": prompt},
     ])
     text = reply.get("content") or ""
+    count = await store.incr_hint_count(actor.user_id, scene_id)
+    level = min(count, settings.max_hint_level)
 
     await store.emit_event(
         {"type": "hint_use", "userId": actor.user_id, "sceneId": scene_id,
@@ -235,9 +246,9 @@ async def hint(actor: Actor, scene_id: str, message: str = "") -> dict:
     }
 
 
-async def complete(actor: Actor, scene_id: str, force: bool = False) -> dict:
+async def complete(actor: Actor, scene_id: str) -> dict:
     count = await store.get_hint_count(actor.user_id, scene_id)
-    if count < settings.max_hint_level and not force:
+    if count < settings.max_hint_level:
         raise PermissionError(
             f"当前提示次数 {count}/{settings.max_hint_level}，需达到第 {settings.max_hint_level} 级提示后才能使用代完成"
         )

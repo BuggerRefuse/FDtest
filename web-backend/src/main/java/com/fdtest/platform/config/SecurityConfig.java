@@ -53,9 +53,9 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login",
-                                "/api/platform/status", "/internal/agent-events", "/error").permitAll()
+                                "/api/platform/status", "/internal/**", "/error").permitAll()
                         .requestMatchers("/api/audit/**", "/api/users/**", "/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/internal/behavior-logs", "/api/**").authenticated()
+                        .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(authEntryPoint)

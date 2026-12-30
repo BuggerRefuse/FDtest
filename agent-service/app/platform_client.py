@@ -22,6 +22,7 @@ def _headers(actor: Actor) -> dict[str, str]:
         "X-User-Id": str(actor.user_id),
         "X-Username": actor.username,
         "X-User-Role": actor.role,
+        "X-Internal-Token": settings.internal_token,
     }
     if actor.authorization:
         h["Authorization"] = actor.authorization
@@ -136,10 +137,12 @@ async def list_algo_recommendations(actor: Actor, top_k: int = 3) -> dict:
     url = f"{settings.algo_service_url}/recommendations"
     try:
         async with httpx.AsyncClient(timeout=8) as client:
-            resp = await client.get(url, params={"userId": actor.user_id, "topK": top_k})
+            resp = await client.get(url, params={"userId": actor.user_id, "topK": top_k},
+                                    headers=_headers(actor))
         if resp.status_code >= 400:
             raise PlatformError(f"algo -> {resp.status_code}")
-        return resp.json()
+        body = resp.json()
+        return body.get("data") if isinstance(body, dict) and "data" in body and "code" in body else body
     except httpx.HTTPError as exc:
         raise PlatformError(f"algo-service unreachable: {exc}") from exc
 
@@ -148,9 +151,10 @@ async def get_learning_report(actor: Actor) -> dict:
     url = f"{settings.algo_service_url}/report/{actor.user_id}"
     try:
         async with httpx.AsyncClient(timeout=10) as client:
-            resp = await client.get(url)
+            resp = await client.get(url, headers=_headers(actor))
         if resp.status_code >= 400:
             raise PlatformError(f"algo report -> {resp.status_code}")
-        return resp.json()
+        body = resp.json()
+        return body.get("data") if isinstance(body, dict) and "data" in body and "code" in body else body
     except httpx.HTTPError as exc:
         raise PlatformError(f"algo-service unreachable: {exc}") from exc

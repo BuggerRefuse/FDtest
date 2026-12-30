@@ -8,6 +8,8 @@ import java.util.List;
 
 public interface LearningEventRepository extends JpaRepository<LearningEvent, Long>, JpaSpecificationExecutor<LearningEvent> {
 
+    boolean existsByEventId(String eventId);
+
     List<LearningEvent> findByUserIdAndSceneIdAndEventTypeInOrderByCreatedAtAsc(
             Long userId, String sceneId, Collection<String> eventTypes);
 

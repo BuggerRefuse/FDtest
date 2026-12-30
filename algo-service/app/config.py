@@ -1,7 +1,7 @@
 """algo-service 配置。
 
-所有配置都可以通过环境变量或 algo-service/.env 覆盖，命名与 pydantic-settings
-的“字段名大写”规则一致（例如 db_host -> DB_HOST）。
+所有配置都可以通过环境变量、algo-service/.env 或仓库根目录 .env 覆盖，命名与
+pydantic-settings 的“字段名大写”规则一致（例如 db_host -> DB_HOST）。
 """
 from __future__ import annotations
 
@@ -15,7 +15,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"), env_file_encoding="utf-8", extra="ignore"
+    )
 
     algo_port: int = 8084
 

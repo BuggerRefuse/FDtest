@@ -72,6 +72,16 @@ FDtest/
 | `DB_USER` / `DB_PASSWORD` | `root` / `123456Zzsnd` |
 | `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` |
 
+**自定义数据库密码（可选，每人可不同）**：复制仓库根目录的 `.env.example` 为 `.env`，修改其中的 `DB_PASSWORD` 即可；`.env` 已被 `.gitignore` 忽略，不会提交到 Git。`docker-compose.infra.yml`、`web-backend`、`algo-service` 都会读取根目录 `.env` 里的同一个 `DB_PASSWORD`；不创建 `.env` 时使用默认值 `123456Zzsnd`。
+
+```powershell
+Copy-Item .env.example .env
+# 编辑 .env 中的 DB_PASSWORD 后，再启动数据库：
+docker compose -f docker-compose.infra.yml up -d
+```
+
+> 注意：MySQL 的 root 密码只在数据卷首次初始化时生效；如果已经用旧密码初始化过，修改 `.env` 后需要 `docker compose -f docker-compose.infra.yml down -v` 重建数据卷（会清空数据）。
+
 首次启动自动建表并创建管理员 `admin / admin123`（可用 `ADMIN_USERNAME`、`ADMIN_PASSWORD` 覆盖）。
 
 ### 2. 前端构建（已构建，可跳过）
@@ -120,7 +130,7 @@ cd frontend
 npm run dev
 ```
 
-访问 `http://localhost:5173`，Vite 默认将 `/api` 代理到网关 `http://localhost:8088`（可用 `VITE_API_TARGET` 覆盖）。
+访问 `http://localhost:5173`，Vite 默认将 `/api` 和 `/algo` 代理到网关 `http://localhost:8088`（可用 `VITE_API_TARGET` 覆盖）。
 
 ## 已实现功能
 
@@ -135,7 +145,7 @@ npm run dev
 - 实例调度：`scheduler-service` 提供创建/查询/释放/代理、身份校验、配额与过期回收
 - Flag 提交：后端转发实例 `/verify`，记录尝试次数与首次通关时间，并写入统一学习日志事件
 - 我的进度：展示全部场景的未开始/尝试中/已通关状态
-- 统一学习日志：`learning_event` 表、`GET /api/logs`、`GET /api/agent/behavior-logs?sceneId=`、`POST /internal/agent-events`，首次启动写入 mock 数据
+- 统一学习日志：`learning_event` 表、`GET /api/logs`、`GET /api/agent/behavior-logs?sceneId=`、`POST /internal/agent-events`（内部接口需 `X-Internal-Token`，网关拦截 `/internal/**`），首次启动写入 mock 数据
 - AI 助手：`/assistant` 页面支持对话、分级提示、代完成讲解报告
 - 学习画像与推荐：`/report`、`/recommendations` 页面调用 algo-service（已实现 LLM/规则降级画像、学习报告、SASRec PyTorch 推荐与可解释理由、HR@K/NDCG@K 离线评估；详见 `algo-service/README.md`）
 - 管理端：`/admin/users` 用户筛选、启用停用、角色调整、重置密码；`/admin/resources` 依赖健康、实例配额、容器资源监控
@@ -160,5 +170,5 @@ npm run dev
 - 后端 `SpaWebConfig` 为 Vue Router history 模式提供回退：非 `/api/**`、无扩展名的路径返回 `index.html`。
 - 不存在的 `/api/**` 返回统一 404 JSON。
 - 网关与后端的默认 CORS 允许来源均包含 `http://localhost:8088`（网关统一入口）及 `http://localhost:5173`（前端开发地址）。
-- 网关鉴权仅作用于 `/api/**`、`/agent/**`、`/algo/**`、`/scheduler/**`、`/instance/**`；页面与静态资源免鉴权，登录接口、注册、平台状态在白名单中。
+- 网关鉴权仅作用于 `/api/**`、`/agent/**`、`/algo/**`、`/scheduler/**`、`/instance/**`；页面与静态资源免鉴权，登录接口、注册、平台状态在白名单中；`/internal/**` 在网关统一返回 404。
 - `/instance/**` 支持 Bearer Token 或 `/instance` 路径下的 `FD_SESSION` HttpOnly Cookie；后端点击“进入靶场”时下发 720 分钟有效期的 Cookie，避免把 JWT 放在浏览器地址栏。

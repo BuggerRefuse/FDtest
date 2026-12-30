@@ -4,7 +4,7 @@ services:
     container_name: fdtest-mysql
     environment:
       MYSQL_DATABASE: fdtest
-      MYSQL_ROOT_PASSWORD: "123456Zzsnd"
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:-123456Zzsnd}"
     ports:
       - "3306:3306"
     volumes:

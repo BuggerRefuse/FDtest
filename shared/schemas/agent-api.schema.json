@@ -46,8 +46,17 @@
       "type": "object",
       "required": ["sceneId"],
       "properties": {
+        "sceneId": { "type": "string" }
+      }
+    },
+    "HintStateResponse": {
+      "type": "object",
+      "required": ["sceneId", "hintCount", "level", "shouldComplete"],
+      "properties": {
         "sceneId": { "type": "string" },
-        "force": { "type": "boolean", "default": false }
+        "hintCount": { "type": "integer", "minimum": 0 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "shouldComplete": { "type": "boolean" }
       }
     },
     "CompleteResponse": {

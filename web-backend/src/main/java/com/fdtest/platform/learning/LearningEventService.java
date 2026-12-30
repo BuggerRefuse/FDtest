@@ -55,10 +55,17 @@ public class LearningEventService {
     public LearningEvent record(Long userId, String username, String sceneId, String eventType,
                                 Object payload, String result, Boolean passed, String instanceId,
                                 String source, LocalDateTime timestamp, String eventId) {
-        LearningEvent event = new LearningEvent();
-        event.setEventId(eventId == null || eventId.isBlank()
+        String normalizedEventId = eventId == null || eventId.isBlank()
                 ? "evt-" + UUID.randomUUID().toString().replace("-", "").substring(0, 16)
-                : eventId);
+                : eventId.trim();
+        if (normalizedEventId.length() > 64) {
+            throw new BusinessException(400, "eventId is too long");
+        }
+        if (eventId != null && !eventId.isBlank() && repository.existsByEventId(normalizedEventId)) {
+            throw new BusinessException(409, "event already exists");
+        }
+        LearningEvent event = new LearningEvent();
+        event.setEventId(normalizedEventId);
         event.setUserId(userId);
         event.setUsername(username);
         event.setSceneId(sceneId);
@@ -93,10 +100,15 @@ public class LearningEventService {
         }
         String sceneId = firstString(body, "sceneId", "scene_id");
         String instanceId = firstString(body, "instanceId", "instance_id");
-        String username = firstString(body, "username");
-        if (username == null) {
-            username = userRepository.findById(userId).map(User::getUsername).orElse(null);
+        if (sceneId != null && sceneId.length() > 128) {
+            throw new BusinessException(400, "sceneId is too long");
         }
+        if (instanceId != null && instanceId.length() > 64) {
+            throw new BusinessException(400, "instanceId is too long");
+        }
+        String username = userRepository.findById(userId)
+                .map(User::getUsername)
+                .orElseThrow(() -> new BusinessException(400, "user not found"));
         Boolean passed = body.get("passed") instanceof Boolean value ? value : null;
         String result = firstString(body, "result");
         if (result == null || result.isBlank()) {
@@ -201,7 +213,7 @@ public class LearningEventService {
         } catch (DateTimeParseException ignored) {
         }
         try {
-            return OffsetDateTime.parse(trimmed).toLocalDateTime();
+            return OffsetDateTime.parse(trimmed).atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
         } catch (DateTimeParseException ignored) {
         }
         try {
@@ -221,8 +233,7 @@ public class LearningEventService {
         } catch (DateTimeParseException ignored) {
         }
         try {
-            LocalDateTime parsed = OffsetDateTime.parse(trimmed).toLocalDateTime();
-            return parsed;
+            return OffsetDateTime.parse(trimmed).atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
         } catch (DateTimeParseException ignored) {
         }
         try {
